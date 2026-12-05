@@ -30,13 +30,25 @@ dev = [
     "basedpyright>=1.40.2",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
     "ruff>=0.17.6",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = ["--strict-markers"]
+addopts = ["--strict-markers", "--cov", "--cov-report=term-missing:skip-covered"]
 filterwarnings = ["error"]  # warnings fail the test run (definition of done)
+
+[tool.coverage.run]
+source = ["tripkit"]
+branch = true
+
+[tool.coverage.report]
+# Never lower this; raise it whenever coverage improves (see AGENTS.md).
+fail_under = 95
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:"]
 
 [tool.ruff]
 line-length = 100

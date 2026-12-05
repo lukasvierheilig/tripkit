@@ -14,7 +14,8 @@ Project workflow rules are in [AGENTS.md](AGENTS.md).
 uv sync                              # install dependencies
 uv run pre-commit install            # run the CI checks on every commit (once per clone)
 uv run pre-commit run --all-files    # run all checks now, exactly like CI
-uv run pytest                        # run the tests
+uv run pytest                        # run the tests with coverage (min. 95 %)
+uv run coverage html                 # browsable coverage report in htmlcov/
 uv run ruff check --fix . && uv run ruff format .   # lint and format
 uv run basedpyright --warnings       # type check
 ```

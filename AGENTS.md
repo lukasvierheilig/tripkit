@@ -84,6 +84,13 @@ treats warnings as errors (`filterwarnings = ["error"]`), and
   - API: FastAPI's `TestClient`,
   - CLI: Typer's `CliRunner`.
 - Tests live in `tests/`.
+- **Coverage** (branch coverage of `src/tripkit`) is measured on every test run
+  and must not fall below `fail_under` in `[tool.coverage.report]` in
+  `pyproject.toml` (currently 95 %). New code comes with tests that cover it.
+  Never lower the threshold; raise it whenever coverage goes up, with 100 % as
+  the goal. CI shows the coverage table in the run's job summary.
+  `uv run coverage html` creates a browsable report in `htmlcov/`. Use
+  `pytest --no-cov` when debugging.
 
 Test patterns follow "Pytest Design Patterns" (Miloslav Pojman, EuroPython
 2024, [slides](https://pojman.cz/2024/pytest/)):

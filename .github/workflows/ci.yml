@@ -60,7 +60,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: uv run pytest -v --durations=5
+      - name: Tests with coverage (fails below fail_under in pyproject.toml)
+        run: uv run --locked pytest -v --durations=5
+      - name: Coverage report in the job summary
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo "## Test coverage"
+            uv run --locked coverage report --format=markdown || true
+          } >> "$GITHUB_STEP_SUMMARY"
 
   build:
     name: Build
