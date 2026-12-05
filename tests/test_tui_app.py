@@ -3,13 +3,13 @@
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from typer.testing import CliRunner
+from textual.widgets import Label
 
+from tripkit import __version__
 from tripkit import client as api_client
-from tripkit.cli.main import app as cli
-from tripkit.tui import app as tui_module
 from tripkit.tui.dialogs import BackendUnavailableScreen, HelpScreen
 from tripkit.tui.trips import TripListScreen
+from tripkit.tui.widgets import AppHeader
 
 from .conftest import RecordingApp
 
@@ -21,6 +21,14 @@ async def test_starts_on_the_trip_list(tui: RecordingApp) -> None:
     async with tui.run_test() as pilot:
         assert isinstance(pilot.app.screen, TripListScreen)
         assert pilot.app.title == "tripkit"
+
+
+@pytest.mark.usefixtures("backend")
+async def test_header_shows_version_and_backend(tui: RecordingApp) -> None:
+    async with tui.run_test() as pilot:
+        header = pilot.app.screen.query_one(AppHeader)
+        assert __version__ in str(header.query_one("#app-title", Label).content)
+        assert str(header.query_one("#app-backend", Label).content) == "http://127.0.0.1:9"
 
 
 @pytest.mark.parametrize("close", ["question_mark", "escape"])
@@ -81,17 +89,3 @@ async def test_backend_down_screen_can_quit(tui: RecordingApp) -> None:
         await pilot.click("#quit")
         await pilot.pause()
         assert not pilot.app.is_running
-
-
-def test_cli_starts_the_tui(monkeypatch: pytest.MonkeyPatch) -> None:
-    started: list[bool] = []
-
-    def fake_run(_: tui_module.TripkitApp) -> None:
-        started.append(True)
-
-    monkeypatch.setattr(tui_module.TripkitApp, "run", fake_run)
-
-    result = CliRunner().invoke(cli, ["tui"])
-
-    assert result.exit_code == 0
-    assert started == [True]

@@ -102,6 +102,21 @@ class TestListMeals:
         assert api.get("/trips/999/meals").status_code == 404
 
 
+class TestShowMeal:
+    def test_shows_the_meal_with_its_ingredients(
+        self, api: TestClient, create_meal: CreateMeal
+    ) -> None:
+        meal = create_meal(name="Dinner", ingredients=[("pasta", 125, Unit.G)])
+
+        shown = api.get(f"/meals/{meal.id}").json()
+
+        assert shown["name"] == "Dinner"
+        assert [i["name"] for i in shown["ingredients"]] == ["pasta"]
+
+    def test_unknown_meal_is_404(self, api: TestClient) -> None:
+        assert api.get("/meals/999").status_code == 404
+
+
 class TestUpdateMeal:
     def test_renames(self, api: TestClient, create_meal: CreateMeal) -> None:
         meal = create_meal(name="Old", ingredients=[("pasta", 125, Unit.G)])

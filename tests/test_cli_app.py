@@ -1,7 +1,9 @@
 import pytest
 from typer.testing import CliRunner
 
+import tripkit
 from tripkit.cli.main import app
+from tripkit.tui import app as tui_module
 
 runner = CliRunner()
 
@@ -36,3 +38,24 @@ def test_trip_commands_fail_helpfully_when_backend_is_down() -> None:
 
     assert result.exit_code == 1
     assert "can't reach the tripkit backend" in result.stderr
+
+
+def test_prints_version() -> None:
+    result = runner.invoke(app, ["--version"])
+
+    assert result.exit_code == 0
+    assert result.stdout == f"tripkit {tripkit.__version__}\n"
+
+
+def test_tui_command_starts_the_tui(monkeypatch: pytest.MonkeyPatch) -> None:
+    started: list[bool] = []
+
+    def fake_run(_: tui_module.TripkitApp) -> None:
+        started.append(True)
+
+    monkeypatch.setattr(tui_module.TripkitApp, "run", fake_run)
+
+    result = runner.invoke(app, ["tui"])
+
+    assert result.exit_code == 0
+    assert started == [True]

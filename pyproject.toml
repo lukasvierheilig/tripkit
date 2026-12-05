@@ -29,6 +29,7 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "basedpyright>=1.40.2",
+    "packaging>=26.4",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
@@ -40,6 +41,9 @@ dev = [
 testpaths = ["tests"]
 addopts = ["--strict-markers", "--cov", "--cov-report=term-missing:skip-covered"]
 filterwarnings = ["error"]  # warnings fail the test run (definition of done)
+markers = [
+    "planned(frontend, release, step): scenario not yet available in that frontend (tests/acceptance/conftest.py)",
+]
 
 [tool.coverage.run]
 source = ["tripkit"]
@@ -47,7 +51,7 @@ branch = true
 
 [tool.coverage.report]
 # Never lower this; raise it whenever coverage improves (see AGENTS.md).
-fail_under = 95
+fail_under = 97
 show_missing = true
 skip_covered = true
 exclude_also = ["if TYPE_CHECKING:"]

@@ -83,15 +83,37 @@ treats warnings as errors (`filterwarnings = ["error"]`), and
 - Test at the right level:
   - domain logic (e.g. shopping list calculation): plain unit tests,
   - API: FastAPI's `TestClient`,
-  - CLI: Typer's `CliRunner`.
+  - CLI: Typer's `CliRunner`,
+  - TUI: Textual's `App.run_test()` (the `tui` fixture, with `backend`),
+  - features across all frontends: acceptance scenarios (see below).
 - Tests live in `tests/`.
 - **Coverage** (branch coverage of `src/tripkit`) is measured on every test run
   and must not fall below `fail_under` in `[tool.coverage.report]` in
-  `pyproject.toml` (currently 95 %). New code comes with tests that cover it.
+  `pyproject.toml` (currently 97 %). New code comes with tests that cover it.
   Never lower the threshold; raise it whenever coverage goes up, with 100 % as
   the goal. CI shows the coverage table in the run's job summary.
   `uv run coverage html` creates a browsable report in `htmlcov/`. Use
   `pytest --no-cov` when debugging.
+
+### Acceptance tests: one feature set for all frontends
+
+`tests/acceptance/` describes what tripkit can do, as scenarios in domain
+language ("add member Anna to Summer camp"). Every scenario runs against every
+frontend through a **driver** (`tests/acceptance/drivers.py`): `CliDriver`
+runs `tripkit` commands, `TuiDriver` presses keys in the TUI. So a feature
+exists in a frontend exactly when its scenarios pass there.
+
+- A **new feature** gets a scenario (and the step in `Driver`) in the same
+  change that adds it to the API and the CLI. The detailed edge cases stay in
+  the API, CLI and TUI tests.
+- A frontend that doesn't offer a scenario yet keeps the `Driver` default
+  (`NotImplementedError`), and the scenario is marked
+  `@pytest.mark.planned("tui", release="0.2.0", step="4.3")`. It is then an
+  expected failure until that release, and a real failure from that release
+  on, so a release can't ship with planned features missing.
+- When a frontend implements the feature, implement the step in its driver
+  and remove the mark (a passing scenario with the mark fails as `XPASS`).
+- `pytest -rx` lists everything still planned.
 
 Test patterns follow "Pytest Design Patterns" (Miloslav Pojman, EuroPython
 2024, [slides](https://pojman.cz/2024/pytest/)):
@@ -168,7 +190,9 @@ Test patterns follow "Pytest Design Patterns" (Miloslav Pojman, EuroPython
   commit as the change.
 - Planned milestones: **0.1.0** = MVP complete (roadmap steps 1–2).
 - Release steps (example: releasing 0.2.0 after 0.1.0):
-  1. `uv version --bump stable` (e.g. `0.2.0.dev0` → `0.2.0`).
+  1. `uv version --bump stable` (e.g. `0.2.0.dev0` → `0.2.0`). The tests now
+     fail for every acceptance scenario still `planned` for this release:
+     finish those features or move them to a later release first.
   2. In `CHANGELOG.md`, rename `[Unreleased]` to `[0.2.0] - YYYY-MM-DD`, start
      a new empty `[Unreleased]` section, and update the links at the bottom:
 
