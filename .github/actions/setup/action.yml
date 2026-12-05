@@ -16,7 +16,8 @@ runs:
       with:
         version: "0.13.10"
         enable-cache: true
-        cache-python: true
+        # No cache-python: the runner's preinstalled Python satisfies
+        # .python-version, so uv never downloads a managed Python to cache.
 
     - name: Install dependencies
       if: inputs.sync == 'true'
