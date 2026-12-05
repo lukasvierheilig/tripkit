@@ -182,9 +182,6 @@ class IngredientRead(BaseModel):
 
 class MealCreate(BaseModel):
     name: Name = Field(examples=["Pasta bolognese"])
-    ingredients: list[IngredientCreate] = Field(
-        default=[], description="Optional ingredients to add right away."
-    )
 
 
 class MealUpdate(BaseModel):

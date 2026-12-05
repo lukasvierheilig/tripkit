@@ -66,10 +66,8 @@ def test_reflects_changes(
 ) -> None:
     trip = create_trip()
     anna = create_member(trip=trip)
-    meal = api.post(
-        f"/trips/{trip.id}/meals",
-        json={"name": "Dinner", "ingredients": [{"name": "rice", "amount": 100, "unit": "g"}]},
-    ).json()
+    meal = api.post(f"/trips/{trip.id}/meals", json={"name": "Dinner"}).json()
+    api.post(f"/meals/{meal['id']}/ingredients", json={"name": "rice", "amount": 100, "unit": "g"})
 
     api.patch(f"/members/{anna.id}", json={"portion_factor": 2})
     api.post(f"/meals/{meal['id']}/ingredients", json={"name": "rice", "amount": 50, "unit": "g"})

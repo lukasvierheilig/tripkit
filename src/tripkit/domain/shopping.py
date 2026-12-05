@@ -5,7 +5,7 @@ Rules (see "Shopping list rules" in docs/design.md):
 - Each ingredient amount is per person; it is multiplied by the trip's total
   portions (the sum of all members' portion factors).
 - Ingredients with the same name (case-insensitive, extra whitespace ignored)
-  and the same dimension (weight, volume, count) become one item. Weight and
+  and the same base unit (g, ml, pcs) become one item. Weight and
   volume are never mixed, so "milk 200 ml" and "milk 1 pcs" stay separate.
 - Amounts are always rounded **up**, so there is never too little:
   to whole grams/millilitres and to whole pieces.
@@ -17,7 +17,7 @@ import math
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from tripkit.domain.units import Dimension, Unit
+from tripkit.domain.units import Unit
 
 # Float arithmetic can leave tiny errors (0.1 * 3 = 0.30000000000000004). They are
 # removed before rounding up, so that e.g. exactly 300 g never becomes 301 g.
@@ -26,17 +26,8 @@ _LARGE_UNITS = {Unit.G: Unit.KG, Unit.ML: Unit.L}
 
 
 @dataclass(frozen=True)
-class IngredientAmount:
-    """One ingredient of a meal: amount per person."""
-
-    name: str
-    amount: float
-    unit: Unit
-
-
-@dataclass(frozen=True)
-class ShoppingListItem:
-    """One line of the shopping list: the total amount to buy."""
+class Amount:
+    """An amount of something: an ingredient (per person) or a shopping list item."""
 
     name: str
     amount: float
@@ -53,9 +44,7 @@ def normalize_name(name: str) -> str:
     return " ".join(name.split()).casefold()
 
 
-def build_shopping_list(
-    ingredients: Iterable[IngredientAmount], portions: float
-) -> list[ShoppingListItem]:
+def build_shopping_list(ingredients: Iterable[Amount], portions: float) -> list[Amount]:
     """Combine all ingredients of a trip into what has to be bought.
 
     ``portions`` is the trip's total portions. With no portions (no members)
@@ -64,28 +53,27 @@ def build_shopping_list(
     if portions <= 0:
         return []
 
-    # (normalized name, dimension) -> [display name, total in base unit]
-    totals: dict[tuple[str, Dimension], tuple[str, float]] = {}
+    # (normalized name, base unit) -> (display name, total in base unit)
+    totals: dict[tuple[str, Unit], tuple[str, float]] = {}
     for ingredient in ingredients:
-        key = (normalize_name(ingredient.name), ingredient.unit.dimension)
+        key = (normalize_name(ingredient.name), ingredient.unit.base_unit)
         display_name, total = totals.get(key, (" ".join(ingredient.name.split()), 0.0))
         totals[key] = (display_name, total + ingredient.unit.to_base(ingredient.amount))
 
     items = [
-        _item(display_name, total * portions, dimension)
-        for (_, dimension), (display_name, total) in totals.items()
+        _item(display_name, total * portions, base_unit)
+        for (_, base_unit), (display_name, total) in totals.items()
     ]
-    return sorted(items, key=lambda item: (normalize_name(item.name), item.unit.dimension))
+    return sorted(items, key=lambda item: (normalize_name(item.name), item.unit.base_unit))
 
 
-def _item(name: str, amount_in_base_unit: float, dimension: Dimension) -> ShoppingListItem:
-    base_unit = dimension.base_unit
+def _item(name: str, amount_in_base_unit: float, base_unit: Unit) -> Amount:
     amount = math.ceil(round(amount_in_base_unit, _PRECISION))
 
     large_unit = _LARGE_UNITS.get(base_unit)
     if large_unit is not None and amount >= 1000:
-        return ShoppingListItem(name, amount / 1000, large_unit)
-    return ShoppingListItem(name, amount, base_unit)
+        return Amount(name, amount / 1000, large_unit)
+    return Amount(name, amount, base_unit)
 
 
 def restrictions_overview(

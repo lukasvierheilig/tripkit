@@ -58,12 +58,9 @@ def list_meals(trip_id: int, session: SessionDep) -> list[MealRead]:
     responses=MEAL_NOT_FOUND,
 )
 def add_meal(trip_id: int, data: MealCreate, session: SessionDep) -> MealRead:
-    """Add a meal to a trip, optionally with ingredients."""
+    """Add a meal to a trip. Ingredients are added with their own endpoint."""
     trip = get_trip_or_404(session, trip_id)
-    meal = Meal(
-        name=data.name,
-        ingredients=[Ingredient(**ingredient.model_dump()) for ingredient in data.ingredients],
-    )
+    meal = Meal(name=data.name)
     trip.meals.append(meal)
     session.commit()
     return MealRead.model_validate(meal)

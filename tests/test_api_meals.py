@@ -18,48 +18,27 @@ def count(session: Session, model: type) -> int:
 
 
 class TestAddMeal:
-    def test_with_ingredients(self, api: TestClient, create_trip: CreateTrip) -> None:
+    def test_adds_an_empty_meal(self, api: TestClient, create_trip: CreateTrip) -> None:
         trip = create_trip()
 
-        response = api.post(
-            f"/trips/{trip.id}/meals",
-            json={
-                "name": "Pasta bolognese",
-                "ingredients": [
-                    {"name": "pasta", "amount": 125, "unit": "g"},
-                    {"name": "tomatoes", "amount": 2, "unit": "pcs"},
-                ],
-            },
-        )
+        response = api.post(f"/trips/{trip.id}/meals", json={"name": "Pasta bolognese"})
 
         assert response.status_code == 201
         meal = response.json()
-        assert meal["trip_id"] == trip.id
-        assert meal["name"] == "Pasta bolognese"
-        assert [(i["name"], i["amount"], i["unit"]) for i in meal["ingredients"]] == [
-            ("pasta", 125, "g"),
-            ("tomatoes", 2, "pcs"),
-        ]
+        assert (meal["trip_id"], meal["name"], meal["ingredients"]) == (
+            trip.id,
+            "Pasta bolognese",
+            [],
+        )
         assert api.get(f"/meals/{meal['id']}").json() == meal
-
-    def test_ingredients_are_optional(self, api: TestClient, create_trip: CreateTrip) -> None:
-        trip = create_trip()
-
-        response = api.post(f"/trips/{trip.id}/meals", json={"name": "Breakfast"})
-
-        assert response.status_code == 201
-        assert response.json()["ingredients"] == []
 
     @pytest.mark.parametrize(
         "payload",
         [
             {},
             {"name": " "},
-            {"name": "Meal", "ingredients": [{"name": "pasta", "amount": 0, "unit": "g"}]},
-            {"name": "Meal", "ingredients": [{"name": "pasta", "amount": 1, "unit": "cups"}]},
-            {"name": "Meal", "ingredients": [{"name": "", "amount": 1, "unit": "g"}]},
         ],
-        ids=["missing name", "blank name", "zero amount", "unknown unit", "blank ingredient"],
+        ids=["missing name", "blank name"],
     )
     def test_rejects_invalid_input(
         self, api: TestClient, create_trip: CreateTrip, payload: dict[str, object]
@@ -189,9 +168,19 @@ class TestAddIngredient:
         [
             {"name": "pasta", "amount": 125},
             {"name": "pasta", "amount": -1, "unit": "g"},
+            {"name": "pasta", "amount": 0, "unit": "g"},
+            {"name": "pasta", "amount": 1, "unit": "cups"},
             {"name": "pasta", "amount": 1, "unit": "G"},
+            {"name": "", "amount": 1, "unit": "g"},
         ],
-        ids=["missing unit", "negative amount", "unit is case-sensitive"],
+        ids=[
+            "missing unit",
+            "negative amount",
+            "zero amount",
+            "unknown unit",
+            "unit is case-sensitive",
+            "blank name",
+        ],
     )
     def test_rejects_invalid_input(
         self, api: TestClient, create_meal: CreateMeal, payload: dict[str, object]

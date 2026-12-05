@@ -5,7 +5,6 @@ through ``tripkit.client`` and contains no business logic.
 """
 
 from tripkit.tui.base import BaseApp
-from tripkit.tui.dialogs import HelpScreen
 from tripkit.tui.trips import TripListScreen
 
 
@@ -14,8 +13,11 @@ class TripkitApp(BaseApp):
         self.push_screen(TripListScreen())
 
     def action_help(self) -> None:
-        if not isinstance(self.screen, HelpScreen):
-            self.push_screen(HelpScreen())
+        """Toggle Textual's help panel, which lists the keys of the current screen."""
+        if self.screen.query("HelpPanel"):
+            self.action_hide_help_panel()
+        else:
+            self.action_show_help_panel()
 
 
 def run() -> None:

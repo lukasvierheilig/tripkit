@@ -1,4 +1,4 @@
-"""Modal screens shared by the whole TUI: help, confirmation, backend unavailable."""
+"""Modal screens shared by the whole TUI: confirmation and backend unavailable."""
 
 from collections.abc import Callable
 from typing import Any, ClassVar, override
@@ -8,62 +8,10 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding, BindingType
 from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
-from textual.widgets import Button, Label, Static
+from textual.widgets import Button, Label
 
 from tripkit import config
 from tripkit.tui.base import BaseApp
-
-HELP_KEYS: list[tuple[str, list[tuple[str, str]]]] = [
-    (
-        "Trip list",
-        [
-            ("↑ ↓", "Move the cursor"),
-            ("Enter", "Open the trip"),
-            ("n", "New trip"),
-            ("d", "Delete the trip (asks first)"),
-        ],
-    ),
-    ("Trip view", [("Escape", "Back to the trip list")]),
-    (
-        "Everywhere",
-        [
-            ("r", "Reload from the backend"),
-            ("Escape", "Close a dialog"),
-            ("?", "This help"),
-            ("q", "Quit"),
-        ],
-    ),
-]
-
-
-def help_text() -> str:
-    """The help as content markup: sections with a line per key."""
-    lines: list[str] = []
-    for section, keys in HELP_KEYS:
-        lines.append(f"[b $text-primary]{section}[/]")
-        lines.extend(f"  [b $text-accent]{key:<8}[/]{action}" for key, action in keys)
-        lines.append("")
-    lines.append("[dim]Changes made with the CLI appear after pressing r.[/]")
-    return "\n".join(lines)
-
-
-class HelpScreen(ModalScreen[None]):
-    """The keys of the TUI."""
-
-    app = getters.app(BaseApp)
-
-    BINDINGS: ClassVar[list[BindingType]] = [
-        Binding("escape,question_mark", "close", "Close"),
-    ]
-
-    @override
-    def compose(self) -> ComposeResult:
-        with Vertical(classes="modal-body") as body:
-            body.border_title = "Help"
-            yield Static(help_text())
-
-    def action_close(self) -> None:
-        self.dismiss()
 
 
 class ConfirmScreen(ModalScreen[bool]):

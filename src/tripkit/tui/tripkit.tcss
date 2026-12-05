@@ -186,7 +186,3 @@ ModalScreen {
     border-title-color: $text-error;
   }
 }
-
-HelpScreen .modal-body {
-  width: 56;
-}

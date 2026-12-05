@@ -6,7 +6,7 @@ from tripkit.api.deps import SessionDep
 from tripkit.api.schemas import ShoppingListItemRead, ShoppingListRead
 from tripkit.api.trips import NOT_FOUND, get_trip_or_404
 from tripkit.domain.shopping import (
-    IngredientAmount,
+    Amount,
     build_shopping_list,
     restrictions_overview,
     total_portions,
@@ -25,7 +25,7 @@ def get_shopping_list(trip_id: int, session: SessionDep) -> ShoppingListRead:
     trip = get_trip_or_404(session, trip_id)
     portions = total_portions(member.portion_factor for member in trip.members)
     ingredients = (
-        IngredientAmount(name=ingredient.name, amount=ingredient.amount, unit=ingredient.unit)
+        Amount(name=ingredient.name, amount=ingredient.amount, unit=ingredient.unit)
         for meal in trip.meals
         for ingredient in meal.ingredients
     )

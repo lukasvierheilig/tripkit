@@ -17,9 +17,8 @@ Terms follow the [glossary](glossary.md).
 
 **Shallow nesting:** resources are created and listed under their parent
 (`POST /trips/1/members`) but read, updated and deleted by their own ID
-(`/members/7`). A meal's ingredients are returned with `GET /meals/{meal_id}`,
-and a meal can be created together with its ingredients
-(`POST /trips/{trip_id}/meals` with an `ingredients` list).
+(`/members/7`). A meal's ingredients are returned with `GET /meals/{meal_id}`
+and added one at a time with `POST /meals/{meal_id}/ingredients`.
 
 ## Data
 

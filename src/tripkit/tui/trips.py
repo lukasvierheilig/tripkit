@@ -21,9 +21,8 @@ from textual.widgets import (
 
 from tripkit import client
 from tripkit.api.schemas import TripRead
-from tripkit.tui.base import BaseApp
+from tripkit.tui.base import AppHeader, BaseApp
 from tripkit.tui.dialogs import ConfirmScreen, show_backend_unavailable
-from tripkit.tui.widgets import AppHeader
 
 
 def format_dates(trip: TripRead) -> str:

@@ -3,8 +3,7 @@
 import pytest
 
 from tripkit.domain.shopping import (
-    IngredientAmount,
-    ShoppingListItem,
+    Amount,
     build_shopping_list,
     normalize_name,
     restrictions_overview,
@@ -13,12 +12,11 @@ from tripkit.domain.shopping import (
 from tripkit.domain.units import Unit
 
 
-def ingredient(name: str, amount: float, unit: Unit) -> IngredientAmount:
-    return IngredientAmount(name=name, amount=amount, unit=unit)
+def ingredient(name: str, amount: float, unit: Unit) -> Amount:
+    return Amount(name=name, amount=amount, unit=unit)
 
 
-def item(name: str, amount: float, unit: Unit) -> ShoppingListItem:
-    return ShoppingListItem(name=name, amount=amount, unit=unit)
+item = ingredient  # a shopping list item is an Amount too
 
 
 class TestTotalPortions:
@@ -93,7 +91,7 @@ class TestCombining:
 
         assert shopping_list == [item("milk", 600, Unit.ML)]
 
-    def test_never_mixes_dimensions(self) -> None:
+    def test_never_mixes_weight_volume_and_count(self) -> None:
         shopping_list = build_shopping_list(
             [
                 ingredient("milk", 200, Unit.ML),
@@ -103,10 +101,10 @@ class TestCombining:
             portions=1,
         )
 
-        assert shopping_list == [
-            item("milk", 1, Unit.PCS),
-            item("milk", 200, Unit.ML),
+        assert shopping_list == [  # same name: g, ml, pcs
             item("milk", 100, Unit.G),
+            item("milk", 200, Unit.ML),
+            item("milk", 1, Unit.PCS),
         ]
 
     def test_different_names_stay_separate_and_are_sorted(self) -> None:
@@ -165,7 +163,7 @@ class TestReadableUnits:
         ],
     )
     def test_large_amounts_use_kg_and_l(
-        self, per_person: IngredientAmount, portions: float, expected: ShoppingListItem
+        self, per_person: Amount, portions: float, expected: Amount
     ) -> None:
         assert build_shopping_list([per_person], portions) == [expected]
 

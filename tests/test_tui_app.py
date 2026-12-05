@@ -3,13 +3,13 @@
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from textual.widgets import Label
+from textual.widgets import HelpPanel, Label
 
 from tripkit import __version__
 from tripkit import client as api_client
-from tripkit.tui.dialogs import BackendUnavailableScreen, HelpScreen
+from tripkit.tui.base import AppHeader
+from tripkit.tui.dialogs import BackendUnavailableScreen
 from tripkit.tui.trips import TripListScreen
-from tripkit.tui.widgets import AppHeader
 
 from .conftest import RecordingApp
 
@@ -31,26 +31,15 @@ async def test_header_shows_version_and_backend(tui: RecordingApp) -> None:
         assert str(header.query_one("#app-backend", Label).content) == "http://127.0.0.1:9"
 
 
-@pytest.mark.parametrize("close", ["question_mark", "escape"])
 @pytest.mark.usefixtures("backend")
-async def test_help_opens_and_closes(tui: RecordingApp, close: str) -> None:
+async def test_question_mark_toggles_the_help_panel(tui: RecordingApp) -> None:
     async with tui.run_test() as pilot:
         await pilot.press("question_mark")
-        assert isinstance(pilot.app.screen, HelpScreen)
+        assert pilot.app.screen.query_one(HelpPanel)
 
-        await pilot.press(close)
-        await pilot.pause()
-        assert isinstance(pilot.app.screen, TripListScreen)
-
-
-@pytest.mark.usefixtures("backend")
-async def test_help_does_not_stack(tui: RecordingApp) -> None:
-    async with tui.run_test() as pilot:
         await pilot.press("question_mark")
-        tui.action_help()
         await pilot.pause()
-
-        assert len(pilot.app.screen_stack) == 3  # default screen, trip list, help
+        assert not pilot.app.screen.query(HelpPanel)
 
 
 @pytest.mark.usefixtures("backend")

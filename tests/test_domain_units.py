@@ -1,20 +1,19 @@
 import pytest
 
-from tripkit.domain.units import Dimension, Unit
+from tripkit.domain.units import Unit
 
 
 @pytest.mark.parametrize(
-    ("unit", "dimension", "base_unit"),
+    ("unit", "base_unit"),
     [
-        (Unit.G, Dimension.WEIGHT, Unit.G),
-        (Unit.KG, Dimension.WEIGHT, Unit.G),
-        (Unit.ML, Dimension.VOLUME, Unit.ML),
-        (Unit.L, Dimension.VOLUME, Unit.ML),
-        (Unit.PCS, Dimension.COUNT, Unit.PCS),
+        (Unit.G, Unit.G),
+        (Unit.KG, Unit.G),
+        (Unit.ML, Unit.ML),
+        (Unit.L, Unit.ML),
+        (Unit.PCS, Unit.PCS),
     ],
 )
-def test_dimension_and_base_unit(unit: Unit, dimension: Dimension, base_unit: Unit) -> None:
-    assert unit.dimension is dimension
+def test_base_unit(unit: Unit, base_unit: Unit) -> None:
     assert unit.base_unit is base_unit
 
 
