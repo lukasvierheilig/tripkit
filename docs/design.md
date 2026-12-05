@@ -105,9 +105,9 @@ Guiding principles:
 | Language  | Python                  |
 | Project & dependency management | uv  |
 | Backend   | FastAPI                 |
-| CLI       | _tbd_                   |
-| TUI       | _tbd_                   |
-| Storage   | _tbd_                   |
+| CLI       | Typer                   |
+| TUI       | Textual                 |
+| Storage   | SQLite                  |
 | Web       | _later_                 |
 
 ## 9. Roadmap (rough)
@@ -121,6 +121,5 @@ Guiding principles:
 ## 10. Open Questions
 
 - What is the minimum useful version — which feature makes tripkit worth using on the next real trip?
-- Which CLI and TUI libraries?
 - How is the app run day-to-day — local server, always-on server?
 - How (and whether) do friends ever get access?
