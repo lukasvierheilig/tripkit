@@ -108,6 +108,7 @@ Guiding principles:
 | CLI       | Typer                   |
 | TUI       | Textual                 |
 | Storage   | SQLite                  |
+| Docs      | MkDocs                  |
 | Web       | _later_                 |
 
 ## 9. Roadmap (rough)
