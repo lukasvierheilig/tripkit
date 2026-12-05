@@ -6,7 +6,14 @@ from typing import Annotated, Any
 import typer
 from rich.table import Table
 
-from tripkit.cli.common import JsonOption, call, confirm_or_fail, console, fail, print_json
+from tripkit.cli.common import (
+    JsonOption,
+    call,
+    confirm_or_fail,
+    console,
+    fail,
+    print_json,
+)
 
 app = typer.Typer(help="Manage trips.", no_args_is_help=True)
 
@@ -16,7 +23,6 @@ TripId = Annotated[int, typer.Argument(help="ID of the trip (see `tripkit trip l
 def date_option(flag: str, help: str) -> Any:
     """A ``--flag YYYY-MM-DD`` option."""
     return typer.Option(flag, help=help, formats=["%Y-%m-%d"], metavar="YYYY-MM-DD")
-
 
 
 def _iso(value: datetime | None) -> str | None:
@@ -48,7 +54,9 @@ def create(
     Example: tripkit trip create "Summer camp" --start 2027-07-01 --end 2027-07-05
     """
     trip = call(
-        "POST", "/trips", json={"name": name, "start_date": _iso(start), "end_date": _iso(end)}
+        "POST",
+        "/trips",
+        json={"name": name, "start_date": _iso(start), "end_date": _iso(end)},
     )
     if json:
         print_json(trip)
@@ -129,15 +137,15 @@ def update(
 @app.command()
 def delete(
     trip_id: TripId,
-    force: Annotated[bool, typer.Option("--force", "-f", help="Don't ask for confirmation.")] = False,
+    force: Annotated[
+        bool, typer.Option("--force", "-f", help="Don't ask for confirmation.")
+    ] = False,
 ) -> None:
     """Delete a trip and everything that belongs to it.
 
     Example: tripkit trip delete 1
     """
     trip = call("GET", f"/trips/{trip_id}")
-    confirm_or_fail(f"Delete trip {trip['id']} \"{trip['name']}\" and all its data?", force)
+    confirm_or_fail(f'Delete trip {trip["id"]} "{trip["name"]}" and all its data?', force)
     call("DELETE", f"/trips/{trip_id}")
     console().print(f"Deleted trip {trip['id']}.", highlight=False)
-
-

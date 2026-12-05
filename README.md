@@ -11,6 +11,7 @@ Project workflow rules are in [AGENTS.md](AGENTS.md).
 ```sh
 uv sync          # install dependencies
 uv run pytest    # run the tests
+uv run ruff check --fix . && uv run ruff format .   # lint and format
 ```
 
 ## Running

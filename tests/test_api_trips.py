@@ -48,7 +48,14 @@ class TestCreate:
             {"name": "Trip", "start_date": "not-a-date"},
             {"name": "Trip", "start_date": "2027-07-05", "end_date": "2027-07-01"},
         ],
-        ids=["missing name", "empty name", "blank name", "name too long", "bad date", "end before start"],
+        ids=[
+            "missing name",
+            "empty name",
+            "blank name",
+            "name too long",
+            "bad date",
+            "end before start",
+        ],
     )
     def test_rejects_invalid_input(self, api: TestClient, payload: dict) -> None:
         assert api.post("/trips", json=payload).status_code == 422

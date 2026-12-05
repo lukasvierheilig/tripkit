@@ -145,7 +145,7 @@ class TestDelete:
         result = tripkit("trip", "delete", str(trip.id), input="y\n")
 
         assert result.exit_code == 0
-        assert 'Delete trip' in result.stdout and '"Ski trip"' in result.stdout
+        assert "Delete trip" in result.stdout and '"Ski trip"' in result.stdout
         assert tripkit("trip", "show", str(trip.id)).exit_code == 1
 
     def test_declining_keeps_the_trip(

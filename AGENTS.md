@@ -10,6 +10,21 @@ is about _how_ we work.
   `uv run <cmd>`. Do not use `pip` directly.
 - Python version is pinned in `.python-version`.
 
+## Linting and formatting
+
+- **After every file change**, run the ruff linter and formatter:
+
+  ```sh
+  uv run ruff check --fix .
+  uv run ruff format .
+  ```
+
+  Fix anything `ruff check` can't fix automatically before moving on.
+- Ruff is configured in `pyproject.toml` (`[tool.ruff]`). Don't silence rules
+  with `# noqa` unless there is a good reason, and say why in the comment.
+- `uv run ruff check . && uv run ruff format --check .` must pass before every
+  commit, together with the tests.
+
 ## Testing
 
 - **Everything is tested with pytest.** Every change to behavior comes with
