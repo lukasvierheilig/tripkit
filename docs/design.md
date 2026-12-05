@@ -3,6 +3,8 @@
 > Status: **Draft v0.2** — MVP scoped, ready for implementation
 > Last updated: 2026-12-05
 
+Terms used here are defined in the [glossary](glossary.md).
+
 ## 1. Vision
 
 tripkit helps plan and run trips with friends — weekend getaways, vacations,
@@ -36,7 +38,7 @@ those chores so the group can focus on the trip itself.
 
 ## 5. Users & Usage Model
 
-**Initial model: admin tool.** One person (me) manages trips. Participants are
+**Initial model: admin tool.** One person (me) manages trips. Members are
 simply people added to a trip by name — they don't interact with the app
 themselves.
 
@@ -47,7 +49,7 @@ access trips themselves would only be revisited if the backend is ever hosted.
 
 ### 6.1 Trips
 
-The central concept. A trip has a name, an optional time frame and a group of participants.
+The central concept. A trip has a name, an optional time frame and a group of members.
 All other features belong to a trip.
 
 ### 6.2 Shared Payments
@@ -59,9 +61,9 @@ All other features belong to a trip.
 ### 6.3 Food Planning
 
 - Plan meals for the trip.
-- Derive what to buy and in which quantities, based on the participants and
+- Derive what to buy and in which quantities, based on the members and
   their individual portion factors.
-- Take participants' dietary restrictions into account.
+- Take members' dietary restrictions into account.
 - Produce a shopping list.
 - Later: AI-generated meal plans and quantities (see roadmap).
 
@@ -116,7 +118,7 @@ Design decisions for the CLI are checked against that guide first. In practice
 this means, among other things:
 
 - **Consistent command structure:** `tripkit <noun> <verb>`, e.g.
-  `tripkit trip create`, `tripkit participant add`.
+  `tripkit trip create`, `tripkit member add`.
 - **Help everywhere:** `-h`/`--help` on every command, with examples.
 - **Human-first output, machine-readable on request:** readable tables by
   default, `--json` for scripting.
@@ -149,17 +151,17 @@ this means, among other things:
 The smallest version worth using on a real trip:
 
 1. Create a trip.
-2. Add participants to it, each with:
+2. Add members to it, each with:
    - a **portion factor** (default `1.0`, e.g. `0.5` for a child, `1.5` for a
      big eater),
    - optional **dietary restrictions** as simple labels (e.g. `vegetarian`,
      `gluten-free`).
 3. Plan meals, each with ingredients given as amounts per person.
-4. Generate a shopping list: amounts scaled to the participants and combined
+4. Generate a shopping list: amounts scaled to the members and combined
    across all meals.
 
 Quantities are calculated by simple, deterministic rules: per-person amount ×
-sum of the participants' portion factors. In the MVP, dietary restrictions are
+sum of the members' portion factors. In the MVP, dietary restrictions are
 only recorded and shown alongside the meal plan and shopping list; they do not
 change amounts or suggest substitutions. Smarter handling of restrictions and
 AI-generated plans or quantities are **not** part of the MVP.
@@ -173,13 +175,13 @@ AI-generated plans or quantities are **not** part of the MVP.
 - **Ingredient matching.** Ingredients are free text per meal. Entries with the
   same name (case-insensitive, extra whitespace ignored) and compatible units
   are combined into one shopping list line.
-- **Meal attendance.** Every participant eats every meal. Meals are a simple
+- **Meal attendance.** Every member eats every meal. Meals are a simple
   list on the trip, not tied to days or times.
 
 #### API scope
 
 The backend offers basic CRUD (create, read, update, delete) for trips,
-participants, meals and their ingredients, plus an endpoint to generate the
+members, meals and their ingredients, plus an endpoint to generate the
 shopping list. The MVP path above is deliberately general: further endpoints
 are added when the CLI or TUI turn out to need them.
 
@@ -187,7 +189,7 @@ The MVP is done when this path works end-to-end through the API and the CLI.
 
 ### 9.2 Steps
 
-1. **Foundation** — project setup, trips and participants via the API.
+1. **Foundation** — project setup, trips and members via the API.
 2. **Food planning (completes MVP)** — meals, shopping list, generated amounts.
 3. **TUI** — a first interactive view of trips.
 4. **Shared payments** — end-to-end through API, CLI and TUI.
