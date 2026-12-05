@@ -59,7 +59,9 @@ All other features belong to a trip.
 ### 6.3 Food Planning
 
 - Plan meals for the trip.
-- Derive what to buy and in which quantities, based on the number of people.
+- Derive what to buy and in which quantities, based on the participants and
+  their individual portion factors.
+- Take participants' dietary restrictions into account.
 - Produce a shopping list.
 - Later: AI-generated meal plans and quantities (see roadmap).
 
@@ -123,13 +125,20 @@ Guiding principles:
 The smallest version worth using on a real trip:
 
 1. Create a trip.
-2. Add participants to it.
+2. Add participants to it, each with:
+   - a **portion factor** (default `1.0`, e.g. `0.5` for a child, `1.5` for a
+     big eater),
+   - optional **dietary restrictions** as simple labels (e.g. `vegetarian`,
+     `gluten-free`).
 3. Plan meals, each with ingredients given as amounts per person.
-4. Generate a shopping list: amounts scaled to the number of participants and
-   combined across all meals.
+4. Generate a shopping list: amounts scaled to the participants and combined
+   across all meals.
 
-Quantities are calculated by simple, deterministic rules (per-person amount ×
-headcount). AI-generated plans or quantities are **not** part of the MVP.
+Quantities are calculated by simple, deterministic rules: per-person amount ×
+sum of the participants' portion factors. In the MVP, dietary restrictions are
+only recorded and shown alongside the meal plan and shopping list; they do not
+change amounts or suggest substitutions. Smarter handling of restrictions and
+AI-generated plans or quantities are **not** part of the MVP.
 
 The MVP is done when this path works end-to-end through the API and the CLI.
 
@@ -144,8 +153,6 @@ The MVP is done when this path works end-to-end through the API and the CLI.
 
 ## 10. Open Questions
 
-- Is headcount enough for quantities, or do participants need individual
-  factors (e.g. kids, big eaters, dietary restrictions)?
 - How is the local backend started — manually, or automatically by the CLI/TUI
   when needed?
 - How (and whether) do friends ever get access?
