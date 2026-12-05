@@ -1,5 +1,5 @@
 # Documentation site, built with Zensical (https://zensical.org) from docs/.
-#   uv run zensical serve            # preview at http://localhost:8000
+#   uv run zensical serve            # preview at http://localhost:8001
 #   uv run zensical build --strict   # build into site/, fail on warnings (CI)
 
 [project]
@@ -11,6 +11,8 @@ site_author = "Lukas Vierheilig"
 site_url = "https://lukasvierheilig.github.io/tripkit/"
 repo_url = "https://github.com/lukasvierheilig/tripkit"
 repo_name = "lukasvierheilig/tripkit"
+# Port 8000 belongs to the tripkit backend, so the docs preview uses 8001.
+dev_addr = "localhost:8001"
 nav = [
   { "Home" = "index.md" },
   { "User guide" = "user-guide.md" },

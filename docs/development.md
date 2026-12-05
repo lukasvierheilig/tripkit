@@ -20,7 +20,7 @@ uv run pre-commit install    # run the CI checks on every commit
 | `uv run coverage html` | Browsable coverage report in `htmlcov/` |
 | `uv run basedpyright --warnings` | Type check |
 | `uv run ruff check --fix . && uv run ruff format .` | Lint and format |
-| `uv run zensical serve` | Preview this documentation at <http://localhost:8000> |
+| `uv run zensical serve` | Preview this documentation at <http://localhost:8001> (port 8000 is the backend) |
 
 ## Project layout
 

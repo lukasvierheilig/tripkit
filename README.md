@@ -4,7 +4,7 @@
 
 Plan and run trips with friends from the terminal.
 
-Documentation: run `uv run zensical serve` and open <http://localhost:8000>,
+Documentation: run `uv run zensical serve` and open <http://localhost:8001>,
 or read the Markdown in [docs/](docs/) — start with the
 [user guide](docs/user-guide.md).
 
