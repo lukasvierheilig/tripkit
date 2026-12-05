@@ -60,6 +60,7 @@ All other features belong to a trip.
 - Plan meals for the trip.
 - Derive what to buy and in which quantities, based on the number of people.
 - Produce a shopping list.
+- Later: AI-generated meal plans and quantities (see roadmap).
 
 ### 6.4 Ideas Parking Lot
 
@@ -113,14 +114,33 @@ Guiding principles:
 
 ## 9. Roadmap (rough)
 
+### 9.1 MVP — Most Valuable Path
+
+The smallest version worth using on a real trip:
+
+1. Create a trip.
+2. Add participants to it.
+3. Plan meals, each with ingredients given as amounts per person.
+4. Generate a shopping list: amounts scaled to the number of participants and
+   combined across all meals.
+
+Quantities are calculated by simple, deterministic rules (per-person amount ×
+headcount). AI-generated plans or quantities are **not** part of the MVP.
+
+The MVP is done when this path works end-to-end through the API and the CLI.
+
+### 9.2 Steps
+
 1. **Foundation** — project setup, trips and participants via the API.
-2. **Shared payments** — end-to-end through API and CLI.
+2. **Food planning (completes MVP)** — meals, shopping list, generated amounts.
 3. **TUI** — a first interactive view of trips.
-4. **Food planning.**
-5. **Going online** — web frontend, sharing with friends.
+4. **Shared payments** — end-to-end through API, CLI and TUI.
+5. **AI-assisted food planning** — let AI suggest meals and quantities.
+6. **Going online** — web frontend, sharing with friends.
 
 ## 10. Open Questions
 
-- What is the minimum useful version — which feature makes tripkit worth using on the next real trip?
+- Is headcount enough for quantities, or do participants need individual
+  factors (e.g. kids, big eaters, dietary restrictions)?
 - How is the app run day-to-day — local server, always-on server?
 - How (and whether) do friends ever get access?
