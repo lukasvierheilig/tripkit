@@ -1,13 +1,13 @@
 # tripkit — Design Document
 
 > Status: **Draft v0.1** — brainstorming phase
-> Last updated: 2026-12-04
+> Last updated: 2026-12-05
 
 ## 1. Vision
 
 tripkit helps plan and run trips with friends — weekend getaways, vacations,
 group holidays. Every trip brings the same recurring chores: who paid what,
-where do we stay, what food do we need and how much. tripkit takes care of
+what food do we need and how much. tripkit takes care of
 those chores so the group can focus on the trip itself.
 
 ## 2. Motivation
@@ -55,19 +55,13 @@ All other features belong to a trip.
 - See at any time who owes whom.
 - Get a suggestion for settling up with as few transfers as possible.
 
-### 6.3 Accommodation Selection
-
-- Collect candidate places to stay.
-- Compare them (price, capacity, per-person cost, notes).
-- Let the group decide (e.g. voting).
-
-### 6.4 Food Planning
+### 6.3 Food Planning
 
 - Plan meals for the trip.
 - Derive what to buy and in which quantities, based on the number of people.
 - Produce a shopping list.
 
-### 6.5 Ideas Parking Lot
+### 6.4 Ideas Parking Lot
 
 Not planned, just captured:
 
@@ -122,8 +116,7 @@ Guiding principles:
 2. **Shared payments** — end-to-end through API and CLI.
 3. **TUI** — a first interactive view of trips.
 4. **Food planning.**
-5. **Accommodation selection.**
-6. **Going online** — web frontend, sharing with friends.
+5. **Going online** — web frontend, sharing with friends.
 
 ## 10. Open Questions
 
