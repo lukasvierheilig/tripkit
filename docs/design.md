@@ -109,6 +109,26 @@ Guiding principles:
 - **Backend runs independently.** The backend is started manually as its own
   process. The CLI and TUI only connect to it; they never start or manage it.
 
+### CLI design
+
+The CLI follows the [Command Line Interface Guidelines](https://clig.dev/).
+Design decisions for the CLI are checked against that guide first. In practice
+this means, among other things:
+
+- **Consistent command structure:** `tripkit <noun> <verb>`, e.g.
+  `tripkit trip create`, `tripkit participant add`.
+- **Help everywhere:** `-h`/`--help` on every command, with examples.
+- **Human-first output, machine-readable on request:** readable tables by
+  default, `--json` for scripting.
+- **stdout for data, stderr for messages and errors;** meaningful exit codes
+  (`0` on success, non-zero on failure).
+- **Helpful errors:** say what went wrong and how to fix it, e.g. when the
+  backend is not running.
+- **Safe destructive actions:** deleting asks for confirmation; `--force`
+  skips the prompt for non-interactive use.
+- **Respect the environment:** no colors when output is not a terminal or
+  `NO_COLOR` is set.
+
 ## 8. Technology
 
 | Concern   | Choice                  |
@@ -118,7 +138,7 @@ Guiding principles:
 | Backend   | FastAPI                 |
 | CLI       | Typer                   |
 | TUI       | Textual                 |
-| Storage   | SQLite                  |
+| Storage   | SQLite via SQLAlchemy   |
 | Docs      | MkDocs                  |
 | Web       | _later_                 |
 
@@ -155,6 +175,13 @@ AI-generated plans or quantities are **not** part of the MVP.
   are combined into one shopping list line.
 - **Meal attendance.** Every participant eats every meal. Meals are a simple
   list on the trip, not tied to days or times.
+
+#### API scope
+
+The backend offers basic CRUD (create, read, update, delete) for trips,
+participants, meals and their ingredients, plus an endpoint to generate the
+shopping list. The MVP path above is deliberately general: further endpoints
+are added when the CLI or TUI turn out to need them.
 
 The MVP is done when this path works end-to-end through the API and the CLI.
 
