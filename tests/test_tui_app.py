@@ -78,3 +78,14 @@ async def test_backend_down_screen_can_quit(tui: RecordingApp) -> None:
         await pilot.click("#quit")
         await pilot.pause()
         assert not pilot.app.is_running
+
+
+async def test_arrow_keys_move_between_the_buttons(tui: RecordingApp) -> None:
+    async with tui.run_test() as pilot:
+        assert pilot.app.focused is not None and pilot.app.focused.id == "retry"
+
+        await pilot.press("right")
+        assert pilot.app.focused is not None and pilot.app.focused.id == "quit"
+
+        await pilot.press("left")
+        assert pilot.app.focused is not None and pilot.app.focused.id == "retry"

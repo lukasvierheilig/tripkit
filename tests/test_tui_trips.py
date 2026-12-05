@@ -226,6 +226,18 @@ async def test_confirm_buttons(tui: RecordingApp, create_trip: Callable[..., Tri
         assert table_rows(pilot) == [["Keep", "–", "–"]]
 
 
+async def test_confirm_with_arrow_keys_and_enter(
+    tui: RecordingApp, create_trip: Callable[..., Trip]
+) -> None:
+    create_trip(name="Delete me")
+
+    async with tui.run_test() as pilot:
+        await pilot.press("d", "left", "enter")  # "No" has the focus; left moves to "Yes"
+        await pilot.pause()
+
+        assert table_rows(pilot) == []
+
+
 async def test_delete_without_trips_does_nothing(tui: RecordingApp) -> None:
     async with tui.run_test() as pilot:
         await pilot.press("d")

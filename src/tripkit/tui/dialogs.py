@@ -14,6 +14,12 @@ from textual.widgets import Button, Input, Label
 from tripkit import client, config
 from tripkit.tui.base import BaseApp
 
+# Buttons only react to Tab by default; in button dialogs the arrows move too.
+ARROW_KEYS: list[BindingType] = [
+    Binding("left", "app.focus_previous", show=False),
+    Binding("right", "app.focus_next", show=False),
+]
+
 
 @dataclass(frozen=True)
 class Field:
@@ -94,6 +100,7 @@ class ConfirmScreen(ModalScreen[bool]):
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding("y", "answer(True)", "Yes"),
         Binding("n,escape", "answer(False)", "No"),
+        *ARROW_KEYS,
     ]
 
     def __init__(self, heading: str, question: str) -> None:
@@ -127,6 +134,7 @@ class BackendUnavailableScreen(ModalScreen[None]):
 
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding("r", "retry", "Retry"),
+        *ARROW_KEYS,
     ]
 
     def __init__(self, url: str) -> None:
