@@ -13,8 +13,9 @@ dist/
 .coverage
 htmlcov/
 
-# MkDocs build output
+# Documentation build output and cache (Zensical)
 site/
+.cache/
 
 # Local data
 *.db

@@ -141,8 +141,30 @@ this means, among other things:
 | CLI       | Typer                   |
 | TUI       | Textual                 |
 | Storage   | SQLite via SQLAlchemy   |
-| Docs      | MkDocs                  |
+| Docs      | Zensical (see below)    |
 | Web       | _later_                 |
+
+### Documentation
+
+The documentation site is built with [Zensical](https://zensical.org) from
+`docs/` (config: `zensical.toml`). It replaced the original MkDocs choice:
+MkDocs 1.x is effectively unmaintained and its Material theme reaches end of
+life in May 2027; Zensical is the successor by the Material team.
+
+- **Local only for now.** `uv run zensical serve` previews the site; CI and
+  pre-commit build it with `--strict`, so broken links fail the build. The site
+  loads no external resources (system fonts instead of Google Fonts).
+- **Upgrade path to GitHub Pages**, when wanted:
+  1. In the repository settings, set *Pages → Source* to *GitHub Actions*.
+  2. Add a `docs` deploy workflow that runs on pushes to `main` with
+     `permissions: pages: write, id-token: write` and the `github-pages`
+     environment. Steps: checkout → `.github/actions/setup` →
+     `uv run --locked zensical build --strict --clean` →
+     `actions/configure-pages` → `actions/upload-pages-artifact` (path `site`)
+     → `actions/deploy-pages` (all pinned to commit SHAs).
+  3. `site_url` in `zensical.toml` already points to
+     `https://lukasvierheilig.github.io/tripkit/`.
+  4. Add the docs link to the README and the GitHub repository description.
 
 ## 9. Roadmap (rough)
 
@@ -204,8 +226,8 @@ The MVP is done when this path works end-to-end through the API and the CLI.
    2. Shopping list calculation as plain, tested domain logic.
    3. Shopping list endpoint and CLI command.
    4. Release **v0.1.0**.
-3. **Documentation** — MkDocs site built from `docs/`: user guide for the CLI,
-   the existing design, glossary and API pages, and the changelog.
+3. **Documentation** — documentation site built from `docs/`: user guide for
+   the CLI, the existing design, glossary and API pages, and the changelog.
 4. **TUI** — a first interactive view of trips.
 5. **Shared payments** — end-to-end through API, CLI and TUI.
 6. **AI-assisted food planning** — let AI suggest meals and quantities.

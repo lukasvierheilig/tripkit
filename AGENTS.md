@@ -45,6 +45,7 @@ uv run ruff check .
 uv run ruff format --check .
 uv run basedpyright --warnings
 uv run pytest
+uv run zensical build --strict --clean
 ```
 
 This applies before every commit and before reporting work as done. pytest
@@ -118,6 +119,17 @@ Test patterns follow "Pytest Design Patterns" (Miloslav Pojman, EuroPython
 - Use the terms from [docs/glossary.md](docs/glossary.md) in code, API,
   database, CLI and docs (e.g. _member_, never _participant_).
 - New domain terms are added to the glossary when they are introduced.
+
+## Documentation
+
+- The documentation site is built with Zensical from `docs/` (`zensical.toml`).
+  Preview it with `uv run zensical serve`.
+- User-facing changes update [docs/user-guide.md](docs/user-guide.md) in the
+  same commit (new commands, options, behavior).
+- New pages are added to `nav` in `zensical.toml`. The changelog page includes
+  `CHANGELOG.md`; don't copy it.
+- The site must build with `--strict` (no warnings, no broken links) and load
+  no external resources.
 
 ## Design decisions
 

@@ -70,9 +70,19 @@ jobs:
             uv run --locked coverage report --format=markdown || true
           } >> "$GITHUB_STEP_SUMMARY"
 
+  docs:
+    name: Docs
+    needs: [lock]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Build the documentation site (fails on warnings and broken links)
+        run: uv run --locked zensical build --strict --clean
+
   build:
     name: Build
-    needs: [lint, format, types, tests]
+    needs: [lint, format, types, tests, docs]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

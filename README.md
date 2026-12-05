@@ -4,6 +4,10 @@
 
 Plan and run trips with friends from the terminal.
 
+Documentation: run `uv run zensical serve` and open <http://localhost:8000>,
+or read the Markdown in [docs/](docs/) — start with the
+[user guide](docs/user-guide.md).
+
 See [docs/design.md](docs/design.md) for the design and
 [docs/glossary.md](docs/glossary.md) for the domain language.
 Project workflow rules are in [AGENTS.md](AGENTS.md).

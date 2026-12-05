@@ -50,6 +50,13 @@ repos:
         pass_filenames: false
         always_run: true
 
+      - id: docs
+        name: zensical build (docs)
+        entry: uv run --locked zensical build --strict --clean
+        language: system
+        pass_filenames: false
+        always_run: true
+
       - id: build
         name: uv build
         entry: uv build -q

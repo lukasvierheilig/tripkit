@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Documentation site built with Zensical: home page, user guide, glossary, API
+  overview, changelog, design and development notes. Preview it with
+  `uv run zensical serve`.
+
 ## [0.1.0] - 2026-12-05
 
 First release: the MVP. Plan a trip from the terminal — create it, add members

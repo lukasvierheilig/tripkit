@@ -1,0 +1,74 @@
+# Documentation site, built with Zensical (https://zensical.org) from docs/.
+#   uv run zensical serve            # preview at http://localhost:8000
+#   uv run zensical build --strict   # build into site/, fail on warnings (CI)
+
+[project]
+site_name = "tripkit"
+site_description = "Plan and run trips with friends from the terminal."
+site_author = "Lukas Vierheilig"
+# Where the site will live once it is published (see "Documentation" in
+# docs/design.md). Only used for canonical links; local builds work regardless.
+site_url = "https://lukasvierheilig.github.io/tripkit/"
+repo_url = "https://github.com/lukasvierheilig/tripkit"
+repo_name = "lukasvierheilig/tripkit"
+nav = [
+  { "Home" = "index.md" },
+  { "User guide" = "user-guide.md" },
+  { "Reference" = [
+    { "Glossary" = "glossary.md" },
+    { "API" = "api.md" },
+    { "Changelog" = "changelog.md" },
+  ] },
+  { "Project" = [
+    { "Design" = "design.md" },
+    { "Development" = "development.md" },
+  ] },
+]
+
+[project.theme]
+language = "en"
+# System fonts instead of Google Fonts: no external requests, works offline.
+font = false
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+md_in_html = {}
+toc.permalink = true
+pymdownx.details = {}
+pymdownx.highlight.anchor_linenums = true
+pymdownx.inlinehilite = {}
+pymdownx.keys = {}
+# Lets docs/changelog.md include CHANGELOG.md from the repository root.
+pymdownx.snippets.base_path = ["."]
+pymdownx.snippets.check_paths = true
+pymdownx.superfences = {}
+pymdownx.tabbed.alternate_style = true
