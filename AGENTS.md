@@ -140,6 +140,9 @@ Test patterns follow "Pytest Design Patterns" (Miloslav Pojman, EuroPython
 
 ## Git
 
+- **Never commit, merge or push unless explicitly asked to.** Finishing a
+  task, passing checks or an earlier "yes" for a different change is not
+  permission. Prepare the change, report it, and wait to be told.
 - `main` holds finished work. Every change is built on its own branch and
   merged into `main` when done (fast-forward, after tests and ruff pass).
 - Branch names: `<type>/<short-description>`, e.g. `feat/members`,
