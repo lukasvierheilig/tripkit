@@ -12,9 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Documentation site built with Zensical: home page, user guide, glossary, API
   overview, changelog, design and development notes. Preview it with
   `uv run zensical serve`.
-- Terminal UI, started with `tripkit tui` (preview): list, create and delete
-  trips, open a trip, reload with `r`, help with `?`, and a retry screen when
-  the backend isn't running.
+- Terminal UI, started with `tripkit tui` (preview): list, create, edit and
+  delete trips; add, edit and remove members and see the total portions;
+  reload with `r`, help with `?`, and a retry screen when the backend isn't
+  running.
 
 ## [0.1.0] - 2026-12-05
 

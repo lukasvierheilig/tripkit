@@ -1,6 +1,7 @@
-"""Modal screens shared by the whole TUI: confirmation and backend unavailable."""
+"""Modal screens shared by the whole TUI: forms, confirmation, backend unavailable."""
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any, ClassVar, override
 
 from textual import getters
@@ -8,10 +9,81 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding, BindingType
 from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
-from textual.widgets import Button, Label
+from textual.widgets import Button, Input, Label
 
-from tripkit import config
+from tripkit import client, config
 from tripkit.tui.base import BaseApp
+
+
+@dataclass(frozen=True)
+class Field:
+    id: str
+    label: str
+    placeholder: str = ""
+    value: str = ""
+
+
+class FormScreen[T](ModalScreen[T | None]):
+    """A form that sends its values to the backend.
+
+    Subclasses implement ``submit()``: read the fields with ``value()``, call the
+    client and return the result. A ``ValueError`` (input the TUI can't parse)
+    or an ``ApiError`` (the backend refused) is shown in the form, which stays
+    open. The form returns the result, or ``None`` when cancelled.
+    """
+
+    app = getters.app(BaseApp)
+
+    BINDINGS: ClassVar[list[BindingType]] = [
+        Binding("escape", "cancel", "Cancel"),
+    ]
+
+    def __init__(self, heading: str, fields: list[Field]) -> None:
+        super().__init__()
+        self.heading: str = heading
+        self.fields: list[Field] = fields
+
+    def submit(self) -> T:
+        raise NotImplementedError
+
+    @override
+    def compose(self) -> ComposeResult:
+        with Vertical(classes="modal-body") as body:
+            body.border_title = self.heading
+            for field in self.fields:
+                yield Label(field.label, classes="field-label")
+                yield Input(field.value, placeholder=field.placeholder, id=field.id)
+            yield Label("", id="error", classes="text form-error")
+            with Horizontal(classes="buttons"):
+                yield Button("Save", id="save", variant="primary")
+                yield Button("Cancel", id="cancel")
+
+    def value(self, field_id: str) -> str:
+        return self.query_one(f"#{field_id}", Input).value.strip()
+
+    def save(self) -> None:
+        try:
+            result = self.submit()
+        except client.BackendUnavailable:
+            show_backend_unavailable(self.app, lambda: None)  # the form stays open
+            return
+        except (ValueError, client.ApiError) as exc:
+            message = exc.message if isinstance(exc, client.ApiError) else str(exc)
+            self.query_one("#error", Label).update(message)
+            return
+        self.dismiss(result)
+
+    def on_input_submitted(self, _: Input.Submitted) -> None:
+        self.save()
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "save":
+            self.save()
+        else:
+            self.action_cancel()
+
+    def action_cancel(self) -> None:
+        self.dismiss(None)
 
 
 class ConfirmScreen(ModalScreen[bool]):

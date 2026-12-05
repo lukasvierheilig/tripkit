@@ -109,8 +109,10 @@ tripkit member update -h
 ## Terminal UI (preview)
 
 `tripkit tui` opens a full-screen interface. It needs the backend too. So far
-it shows the list of trips; members, meals and the shopping list follow in the
+it covers trips and their members; meals and the shopping list follow in the
 next versions.
+
+The start screen lists the trips:
 
 | Key | Action |
 |---|---|
@@ -118,10 +120,21 @@ next versions.
 | `Enter` | Open the trip |
 | `n` | Create a trip |
 | `d` | Delete the trip (asks first) |
-| `r` | Reload, e.g. after changes made with the command line |
-| `Escape` | Back / cancel |
-| `?` | Help |
-| `q` | Quit |
+
+An open trip shows its members, with the total portions above the list:
+
+| Key | Action |
+|---|---|
+| `e` | Edit the trip: name and dates (empty a date to remove it) |
+| `n` | Add a member |
+| `Enter` | Edit the member |
+| `d` | Remove the member (asks first) |
+| `Escape` | Back to the trip list |
+
+Dietary restrictions are entered comma-separated, e.g. `vegetarian, gluten-free`.
+
+Everywhere: `r` reloads (e.g. after changes made with the command line), `?`
+shows the keys of the current screen, `Escape` closes a dialog, `q` quits.
 
 If the backend isn't running, the TUI says so and offers to retry once it is.
 

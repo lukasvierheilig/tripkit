@@ -3,18 +3,17 @@
 from collections.abc import Callable
 from datetime import date
 
-import httpx2
 import pytest
 from sqlalchemy.orm import Session
 from textual.pilot import Pilot
-from textual.widgets import Input, Label, Static
+from textual.widgets import Input, Static
 
-from tripkit import client as api_client
 from tripkit.models import Trip
 from tripkit.tui.dialogs import BackendUnavailableScreen, ConfirmScreen
 from tripkit.tui.trips import TripFormScreen, TripListScreen, TripScreen, format_dates
 
 from .conftest import RecordingApp
+from .tui_helpers import backend_answers, backend_down, fill_form, form_error, rows
 
 pytestmark = [pytest.mark.anyio, pytest.mark.usefixtures("backend")]
 
@@ -26,39 +25,7 @@ def trip_list(pilot: Pilot[None]) -> TripListScreen:
 
 
 def table_rows(pilot: Pilot[None]) -> list[list[str]]:
-    table = trip_list(pilot).table
-    return [[str(cell) for cell in table.get_row_at(i)] for i in range(table.row_count)]
-
-
-def backend_down(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(
-        api_client, "get_client", lambda: httpx2.Client(base_url="http://127.0.0.1:9")
-    )
-
-
-def backend_answers(monkeypatch: pytest.MonkeyPatch, status_code: int) -> None:
-    """Make every backend call answer with ``status_code`` and a fixed message."""
-    transport = httpx2.MockTransport(
-        lambda _: httpx2.Response(status_code, json={"detail": "Something broke."})
-    )
-    monkeypatch.setattr(
-        api_client,
-        "get_client",
-        lambda: httpx2.Client(base_url="http://backend", transport=transport),
-    )
-
-
-async def fill_form(pilot: Pilot[None], name: str, start: str = "", end: str = "") -> None:
-    screen = pilot.app.screen
-    assert isinstance(screen, TripFormScreen)
-    screen.query_one("#name", Input).value = name
-    screen.query_one("#start-date", Input).value = start
-    screen.query_one("#end-date", Input).value = end
-    await pilot.pause()
-
-
-def form_error(pilot: Pilot[None]) -> str:
-    return str(pilot.app.screen.query_one("#error", Label).content)
+    return rows(trip_list(pilot).table)
 
 
 # --- Trip list ------------------------------------------------------------------
@@ -122,7 +89,7 @@ async def test_creates_a_trip(
 
     async with tui.run_test() as pilot:
         await pilot.press("n")
-        await fill_form(pilot, "Summer camp", "2027-07-01", "2027-07-14")
+        await fill_form(pilot, name="Summer camp", start_date="2027-07-01", end_date="2027-07-14")
         await pilot.press("enter")
         await pilot.pause()
 
@@ -144,7 +111,7 @@ async def test_typing_goes_into_the_name_field(tui: RecordingApp) -> None:
 async def test_save_button_creates_the_trip(tui: RecordingApp) -> None:
     async with tui.run_test() as pilot:
         await pilot.press("n")
-        await fill_form(pilot, "Ski weekend")
+        await fill_form(pilot, name="Ski weekend")
         await pilot.click("#save")
         await pilot.pause()
 
@@ -165,7 +132,7 @@ async def test_form_shows_validation_errors(
 ) -> None:
     async with tui.run_test() as pilot:
         await pilot.press("n")
-        await fill_form(pilot, name, start, end)
+        await fill_form(pilot, name=name, start_date=start, end_date=end)
         await pilot.press("enter")
         await pilot.pause()
 
@@ -179,7 +146,7 @@ async def test_cancelling_the_form_creates_nothing(
 ) -> None:
     async with tui.run_test() as pilot:
         await pilot.press("n")
-        await fill_form(pilot, "Never mind")
+        await fill_form(pilot, name="Never mind")
         if cancel == "escape":
             await pilot.press("escape")
         else:
@@ -195,7 +162,7 @@ async def test_form_stays_open_when_the_backend_is_down(
 ) -> None:
     async with tui.run_test() as pilot:
         await pilot.press("n")
-        await fill_form(pilot, "Camp")
+        await fill_form(pilot, name="Camp")
         backend_down(monkeypatch)
         await pilot.press("enter")
         await pilot.pause()
@@ -391,3 +358,75 @@ def test_format_dates(start: date | None, end: date | None, expected: str) -> No
 
     trip = TripRead(id=1, name="Camp", start_date=start, end_date=end)
     assert format_dates(trip) == expected
+
+
+# --- Editing a trip ---------------------------------------------------------------
+
+
+async def open_trip_view(pilot: Pilot[None]) -> TripScreen:
+    await pilot.press("enter")
+    await pilot.pause()
+    screen = pilot.app.screen
+    assert isinstance(screen, TripScreen)
+    return screen
+
+
+async def test_edits_a_trip(
+    tui: RecordingApp, db_session: Session, create_trip: Callable[..., Trip]
+) -> None:
+    trip = create_trip(name="Summer camp", start_date=date(2027, 7, 1), end_date=date(2027, 7, 14))
+
+    async with tui.run_test() as pilot:
+        screen = await open_trip_view(pilot)
+        await pilot.press("e")
+        form = pilot.app.screen
+        assert isinstance(form, TripFormScreen)
+        assert (form.value("name"), form.value("start-date"), form.value("end-date")) == (
+            "Summer camp",
+            "2027-07-01",
+            "2027-07-14",
+        )
+
+        await fill_form(pilot, name="Summer camp 2027", end_date="")
+        await pilot.press("enter")
+        await pilot.pause()
+
+        assert pilot.app.screen is screen
+        assert screen.section.border_title == "Summer camp 2027"
+        assert screen.section.border_subtitle == "from 2027-07-01"
+        assert ("Saved trip “Summer camp 2027”.", "information") in tui.notifications
+    db_session.refresh(trip)
+    assert (trip.name, trip.end_date) == ("Summer camp 2027", None)
+
+
+async def test_editing_shows_validation_errors(
+    tui: RecordingApp, create_trip: Callable[..., Trip]
+) -> None:
+    create_trip(name="Summer camp", start_date=date(2027, 7, 1))
+
+    async with tui.run_test() as pilot:
+        await open_trip_view(pilot)
+        await pilot.press("e")
+        await fill_form(pilot, end_date="2027-06-30")
+        await pilot.press("enter")
+        await pilot.pause()
+
+        assert isinstance(pilot.app.screen, TripFormScreen)
+        assert "end_date must not be before start_date" in form_error(pilot)
+
+
+async def test_cancelling_an_edit_changes_nothing(
+    tui: RecordingApp, create_trip: Callable[..., Trip]
+) -> None:
+    create_trip(name="Summer camp")
+
+    async with tui.run_test() as pilot:
+        screen = await open_trip_view(pilot)
+        await pilot.press("e")
+        await fill_form(pilot, name="Never mind")
+        await pilot.press("escape")
+        await pilot.pause()
+
+        assert pilot.app.screen is screen
+        assert screen.section.border_title == "Summer camp"
+        assert tui.notifications == []

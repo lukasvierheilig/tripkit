@@ -50,7 +50,7 @@ branch = true
 fail_under = 97
 show_missing = true
 skip_covered = true
-exclude_also = ["if TYPE_CHECKING:"]
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]
 
 [tool.ruff]
 line-length = 100

@@ -12,7 +12,7 @@ import httpx2
 from pydantic import TypeAdapter
 
 from tripkit import config
-from tripkit.api.schemas import TripRead
+from tripkit.api.schemas import MemberRead, TripRead
 
 
 class BackendUnavailable(Exception):
@@ -85,17 +85,64 @@ def get_trip(trip_id: int) -> TripRead:
     return TripRead.model_validate(request("GET", f"/trips/{trip_id}"))
 
 
-def create_trip(
-    name: str, start_date: date | None = None, end_date: date | None = None
-) -> TripRead:
-    """Create a trip. The backend validates the values (``ApiError`` with status 422)."""
-    payload = {
+def _trip_payload(name: str, start_date: date | None, end_date: date | None) -> dict[str, Any]:
+    return {
         "name": name,
         "start_date": start_date.isoformat() if start_date else None,
         "end_date": end_date.isoformat() if end_date else None,
     }
+
+
+def create_trip(
+    name: str, start_date: date | None = None, end_date: date | None = None
+) -> TripRead:
+    """Create a trip. The backend validates the values (``ApiError`` with status 422)."""
+    payload = _trip_payload(name, start_date, end_date)
     return TripRead.model_validate(request("POST", "/trips", json=payload))
+
+
+def update_trip(
+    trip_id: int, name: str, start_date: date | None, end_date: date | None
+) -> TripRead:
+    """Replace name and dates of a trip; ``None`` clears a date."""
+    payload = _trip_payload(name, start_date, end_date)
+    return TripRead.model_validate(request("PATCH", f"/trips/{trip_id}", json=payload))
 
 
 def delete_trip(trip_id: int) -> None:
     request("DELETE", f"/trips/{trip_id}")
+
+
+_member_list = TypeAdapter(list[MemberRead])
+
+
+def list_members(trip_id: int) -> list[MemberRead]:
+    return _member_list.validate_python(request("GET", f"/trips/{trip_id}/members"))
+
+
+def _member_payload(
+    name: str, portion_factor: float, dietary_restrictions: list[str]
+) -> dict[str, Any]:
+    return {
+        "name": name,
+        "portion_factor": portion_factor,
+        "dietary_restrictions": dietary_restrictions,
+    }
+
+
+def create_member(
+    trip_id: int, name: str, portion_factor: float, dietary_restrictions: list[str]
+) -> MemberRead:
+    payload = _member_payload(name, portion_factor, dietary_restrictions)
+    return MemberRead.model_validate(request("POST", f"/trips/{trip_id}/members", json=payload))
+
+
+def update_member(
+    member_id: int, name: str, portion_factor: float, dietary_restrictions: list[str]
+) -> MemberRead:
+    payload = _member_payload(name, portion_factor, dietary_restrictions)
+    return MemberRead.model_validate(request("PATCH", f"/members/{member_id}", json=payload))
+
+
+def delete_member(member_id: int) -> None:
+    request("DELETE", f"/members/{member_id}")

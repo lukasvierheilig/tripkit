@@ -13,7 +13,7 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding, BindingType
 from textual.containers import Horizontal
 from textual.theme import Theme
-from textual.widgets import Label
+from textual.widgets import DataTable, Label
 
 from tripkit import __version__, config
 
@@ -61,3 +61,11 @@ class AppHeader(Horizontal):
     def compose(self) -> ComposeResult:
         yield Label(f"[b]tripkit[/] [dim]{__version__}[/]", id="app-title")
         yield Label(config.api_url(), id="app-backend")
+
+
+def selected_id(table: DataTable[str]) -> int | None:
+    """The ID (row key) of the row under the cursor, ``None`` if the table is empty."""
+    if not table.row_count:
+        return None
+    row_key, _ = table.coordinate_to_cell_key(table.cursor_coordinate)
+    return int(str(row_key.value))

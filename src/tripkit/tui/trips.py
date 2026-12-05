@@ -6,14 +6,11 @@ from typing import ClassVar, override
 from textual import getters
 from textual.app import ComposeResult
 from textual.binding import Binding, BindingType
-from textual.containers import Horizontal, Vertical
-from textual.screen import ModalScreen, Screen
+from textual.containers import Vertical
+from textual.screen import Screen
 from textual.widgets import (
-    Button,
     DataTable,
     Footer,
-    Input,
-    Label,
     Static,
     TabbedContent,
     TabPane,
@@ -21,8 +18,9 @@ from textual.widgets import (
 
 from tripkit import client
 from tripkit.api.schemas import TripRead
-from tripkit.tui.base import AppHeader, BaseApp
-from tripkit.tui.dialogs import ConfirmScreen, show_backend_unavailable
+from tripkit.tui.base import AppHeader, BaseApp, selected_id
+from tripkit.tui.dialogs import ConfirmScreen, Field, FormScreen, show_backend_unavailable
+from tripkit.tui.members import MembersPane
 
 
 def format_dates(trip: TripRead) -> str:
@@ -72,11 +70,8 @@ class TripListScreen(Screen[None]):
 
     @property
     def selected_trip(self) -> TripRead | None:
-        table = self.table
-        if not self.trips:
-            return None
-        row_key, _ = table.coordinate_to_cell_key(table.cursor_coordinate)
-        return self.trips[int(str(row_key.value))]
+        trip_id = selected_id(self.table)
+        return self.trips.get(trip_id) if trip_id is not None else None
 
     def reload(self, select: int | None = None) -> None:
         """Load the trips again, keeping the cursor on ``select`` or the current trip."""
@@ -152,82 +147,53 @@ class TripListScreen(Screen[None]):
         self.app.push_screen(TripScreen(trip), closed)
 
 
-class TripFormScreen(ModalScreen[TripRead | None]):
-    """Create a trip. Returns the created trip, or ``None`` when cancelled."""
+def parse_date(text: str, label: str) -> date | None:
+    """The date in ``text``, ``None`` if empty. Raises ``ValueError`` with a message."""
+    if not text:
+        return None
+    try:
+        return date.fromisoformat(text)
+    except ValueError:
+        raise ValueError(f"{label}: use the format YYYY-MM-DD, e.g. 2027-07-01.") from None
 
-    app = getters.app(BaseApp)
 
-    BINDINGS: ClassVar[list[BindingType]] = [
-        Binding("escape", "cancel", "Cancel"),
-    ]
+class TripFormScreen(FormScreen[TripRead]):
+    """Create a trip, or edit ``trip``. Returns the saved trip."""
+
+    def __init__(self, trip: TripRead | None = None) -> None:
+        self.trip: TripRead | None = trip
+        start, end = (trip.start_date, trip.end_date) if trip else (None, None)
+        super().__init__(
+            "Edit trip" if trip else "New trip",
+            [
+                Field("name", "Name", "e.g. Summer camp 2027", trip.name if trip else ""),
+                Field("start-date", "Start date", "YYYY-MM-DD (optional)", iso(start)),
+                Field("end-date", "End date", "YYYY-MM-DD (optional)", iso(end)),
+            ],
+        )
 
     @override
-    def compose(self) -> ComposeResult:
-        with Vertical(classes="modal-body") as body:
-            body.border_title = "New trip"
-            yield Label("Name", classes="field-label")
-            yield Input(placeholder="e.g. Summer camp 2027", id="name")
-            yield Label("Start date", classes="field-label")
-            yield Input(placeholder="YYYY-MM-DD (optional)", id="start-date")
-            yield Label("End date", classes="field-label")
-            yield Input(placeholder="YYYY-MM-DD (optional)", id="end-date")
-            yield Label("", id="error", classes="text form-error")
-            with Horizontal(classes="buttons"):
-                yield Button("Save", id="save", variant="primary")
-                yield Button("Cancel", id="cancel")
+    def submit(self) -> TripRead:
+        name = self.value("name")
+        start_date = parse_date(self.value("start-date"), "start date")
+        end_date = parse_date(self.value("end-date"), "end date")
+        if self.trip:
+            return client.update_trip(self.trip.id, name, start_date, end_date)
+        return client.create_trip(name, start_date, end_date)
 
-    def show_error(self, message: str) -> None:
-        self.query_one("#error", Label).update(message)
 
-    def parse_date(self, input_id: str, label: str) -> date | None:
-        """The date in the input, ``None`` if empty. Raises ``ValueError`` with a message."""
-        text = self.query_one(f"#{input_id}", Input).value.strip()
-        if not text:
-            return None
-        try:
-            return date.fromisoformat(text)
-        except ValueError:
-            raise ValueError(f"{label}: use the format YYYY-MM-DD, e.g. 2027-07-01.") from None
-
-    def save(self) -> None:
-        try:
-            start_date = self.parse_date("start-date", "start date")
-            end_date = self.parse_date("end-date", "end date")
-        except ValueError as exc:
-            self.show_error(str(exc))
-            return
-
-        name = self.query_one("#name", Input).value
-        try:
-            trip = client.create_trip(name, start_date, end_date)
-        except client.BackendUnavailable:
-            show_backend_unavailable(self.app, lambda: None)  # the form stays open
-            return
-        except client.ApiError as exc:
-            self.show_error(exc.message)
-            return
-        self.dismiss(trip)
-
-    def on_input_submitted(self, _: Input.Submitted) -> None:
-        self.save()
-
-    def on_button_pressed(self, event: Button.Pressed) -> None:
-        if event.button.id == "save":
-            self.save()
-        else:
-            self.action_cancel()
-
-    def action_cancel(self) -> None:
-        self.dismiss(None)
+def iso(day: date | None) -> str:
+    return day.isoformat() if day else ""
 
 
 class TripScreen(Screen[None]):
-    """One trip. The tabs are filled in by the next TUI steps."""
+    """One trip, with tabs for members, meals and the shopping list."""
 
     app = getters.app(BaseApp)
 
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding("escape", "back", "Back"),
+        Binding("e", "edit", "Edit trip"),
         Binding("r", "reload", "Reload"),
     ]
 
@@ -235,13 +201,14 @@ class TripScreen(Screen[None]):
         super().__init__()
         self.trip: TripRead = trip
         self.section: Vertical = Vertical(id="trip-section", classes="section")
+        self.members: MembersPane = MembersPane(trip.id)
 
     @override
     def compose(self) -> ComposeResult:
         yield AppHeader()
         with Vertical(classes="body"), self.section, TabbedContent():
-            with TabPane("Members", id="members"):
-                yield Static("Members will be shown here.", classes="empty")
+            with TabPane("Members", id="members-tab"):
+                yield self.members
             with TabPane("Meals", id="meals"):
                 yield Static("Meals will be shown here.", classes="empty")
             with TabPane("Shopping list", id="shopping-list"):
@@ -250,6 +217,7 @@ class TripScreen(Screen[None]):
 
     def on_mount(self) -> None:
         self.show_trip()
+        self.members.table.focus()
 
     def show_trip(self) -> None:
         self.section.border_title = self.trip.name
@@ -269,6 +237,16 @@ class TripScreen(Screen[None]):
                 self.notify(exc.message, severity="error")
             return
         self.show_trip()
+        self.members.load()
+
+    def action_edit(self) -> None:
+        def saved(trip: TripRead | None) -> None:
+            if trip:
+                self.trip = trip
+                self.show_trip()
+                self.notify(f"Saved trip “{trip.name}”.")
+
+        self.app.push_screen(TripFormScreen(self.trip), saved)
 
     def action_back(self) -> None:
         self.dismiss()

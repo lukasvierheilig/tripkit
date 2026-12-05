@@ -186,3 +186,14 @@ ModalScreen {
     border-title-color: $text-error;
   }
 }
+
+/* --- Trip view ---------------------------------------------------------------- */
+
+#members-pane {
+  height: 1fr;
+}
+
+.summary {
+  padding: 0 1;
+  color: $text-muted;
+}
