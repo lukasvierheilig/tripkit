@@ -228,11 +228,63 @@ The MVP is done when this path works end-to-end through the API and the CLI.
    4. Release **v0.1.0**.
 3. **Documentation** — documentation site built from `docs/`: user guide for
    the CLI, the existing design, glossary and API pages, and the changelog.
-4. **TUI** — a first interactive view of trips.
+4. **TUI (completes v0.2.0)** — see [9.3 TUI MVP](#93-tui-mvp).
+   1. Shared, typed API client used by CLI and TUI (no behavior change).
+   2. TUI skeleton: `tripkit tui`, trip list (create, delete), help, reload,
+      backend-unavailable screen.
+   3. Trip view: members tab with editing and total portions.
+   4. Meals tab: meals and their ingredients with editing.
+   5. Shopping list tab, updated after every change; user guide; release
+      **v0.2.0**.
 5. **Shared payments** — end-to-end through API, CLI and TUI.
 6. **AI-assisted food planning** — let AI suggest meals and quantities.
 7. **Maybe: going online** — only if the backend is ever hosted; friend access
    would be revisited then.
+
+### 9.3 TUI MVP
+
+The CLI is good for single commands; the TUI's value is seeing a whole trip
+at a glance and watching the shopping list change while planning. It is built
+with Textual and, like the CLI, is only a client of the API (no business
+logic).
+
+**Screens**
+
+1. **Trip list** (start screen): trips with their dates. `Enter` opens a trip,
+   `n` creates one, `d` deletes one after confirmation.
+2. **Trip view** with three tabs:
+   - **Members** — name, portion factor, dietary restrictions, and the total
+     portions. Add, edit and remove members in a form.
+   - **Meals** — meals on the left, the selected meal's ingredients on the
+     right. Add, rename and remove meals; add, edit and remove ingredients.
+   - **Shopping list** — the calculated items and the restrictions overview.
+3. **Everywhere:** a footer with the available keys, `?` help, `q` quit,
+   `Escape` back. If the backend is not reachable, a clear message with a
+   retry instead of a crash.
+
+**Behavior**
+
+- **Full editing:** everything the CLI can do for a trip, the TUI can do too.
+  Deleting asks for confirmation.
+- **Refresh:** after its own changes the TUI reloads the affected data
+  (including the shopping list) automatically. Changes made elsewhere, e.g.
+  with the CLI, appear after pressing `r`. No polling.
+- **Validation** comes from the API: error messages (e.g. a name that is
+  already taken) are shown in the form, not re-implemented in the TUI.
+
+**Technical**
+
+- Started with `tripkit tui` (a subcommand of the existing CLI).
+- CLI and TUI share one API client (`tripkit/client.py`) that parses
+  responses into the Pydantic models from `api/schemas.py`, so both work with
+  typed data instead of raw JSON.
+- Tested with Textual's test driver (`App.run_test()`, simulated key
+  presses) against the in-process backend, like the CLI tests. The coverage
+  threshold applies.
+
+**Not in the TUI MVP:** live updates from other clients (polling), mouse-only
+workflows beyond Textual's defaults, themes or configuration, editing several
+trips side by side.
 
 ## 10. Open Questions
 
