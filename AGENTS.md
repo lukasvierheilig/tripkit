@@ -72,6 +72,35 @@ Test patterns follow "Pytest Design Patterns" (Miloslav Pojman, EuroPython
 
 ## Git
 
-- `main` holds finished work. Each roadmap slice is built on its own branch
-  and merged into `main` when done.
-- Small, focused commits with descriptive messages.
+- `main` holds finished work. Every change is built on its own branch and
+  merged into `main` when done (fast-forward, after tests and ruff pass).
+- Branch names: `<type>/<short-description>`, e.g. `feat/members`,
+  `fix/date-validation`, `docs/glossary`.
+- Small, focused commits following
+  [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
+  `<type>(<optional scope>): <summary>`, e.g. `feat(cli): add member commands`.
+  Types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `build`.
+  Breaking changes are marked with `!` (e.g. `feat(api)!: …`).
+
+## Versioning and releases
+
+- tripkit follows [Semantic Versioning](https://semver.org/). While the version
+  is `0.x`, minor versions may contain breaking changes.
+- The version lives in exactly one place: `version` in `pyproject.toml`. Code
+  reads it via `tripkit.__version__`; it is shown by `tripkit --version` and
+  in the API docs. Change it only with `uv version`.
+- Between releases the version carries a `.devN` suffix (e.g. `0.1.0.dev0`),
+  so unreleased code is never mistaken for a release.
+- Every user-facing change gets an entry under `## [Unreleased]` in
+  [CHANGELOG.md](CHANGELOG.md) (format:
+  [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)), in the same
+  commit as the change.
+- Planned milestones: **0.1.0** = MVP complete (roadmap steps 1–2).
+- Release steps:
+  1. `uv version --bump stable` (e.g. `0.1.0.dev0` → `0.1.0`).
+  2. In `CHANGELOG.md`, rename `[Unreleased]` to `[0.1.0] - YYYY-MM-DD` and
+     start a new empty `[Unreleased]` section.
+  3. Commit `chore(release): v0.1.0` and create an annotated tag:
+     `git tag -a v0.1.0 -m "tripkit 0.1.0"`.
+  4. Start the next cycle: `uv version 0.2.0.dev0`, commit
+     `chore: start 0.2.0 development`.

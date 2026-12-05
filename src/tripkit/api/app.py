@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from sqlalchemy import Engine, text
 
-from tripkit import config
+from tripkit import __version__, config
 from tripkit.api import trips
 from tripkit.api.deps import SessionDep
 from tripkit.api.schemas import Health
@@ -15,7 +15,7 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     engine = engine or make_engine(config.database_url())
     create_tables(engine)
 
-    app = FastAPI(title="tripkit", summary="Plan and run trips with friends.")
+    app = FastAPI(title="tripkit", summary="Plan and run trips with friends.", version=__version__)
     app.state.session_factory = make_session_factory(engine)
 
     @app.get("/health", tags=["health"])
