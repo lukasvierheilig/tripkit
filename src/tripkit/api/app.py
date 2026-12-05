@@ -4,7 +4,7 @@ from collections.abc import Iterator
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Request
-from sqlalchemy import text
+from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session
 
 from tripkit import config
@@ -20,9 +20,9 @@ def get_session(request: Request) -> Iterator[Session]:
 SessionDep = Annotated[Session, Depends(get_session)]
 
 
-def create_app(database_url: str | None = None) -> FastAPI:
-    """Build the API. ``database_url`` defaults to the configured SQLite file."""
-    engine = make_engine(database_url or config.database_url())
+def create_app(engine: Engine | None = None) -> FastAPI:
+    """Build the API. ``engine`` defaults to the configured SQLite database."""
+    engine = engine or make_engine(config.database_url())
     create_tables(engine)
 
     app = FastAPI(title="tripkit")

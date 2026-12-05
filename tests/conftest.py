@@ -1,21 +1,86 @@
+"""Shared test fixtures.
+
+Database isolation follows "Pytest Design Patterns" (Miloslav Pojman,
+EuroPython 2024): the test database is created once per run, every test runs
+inside a transaction that is rolled back afterwards, and the API gets the
+test's session injected via ``dependency_overrides``.
+
+Fixture chain::
+
+    db_engine (session) → db_connection → db_session → app → api / backend
+"""
+
+from collections.abc import Iterator
+from pathlib import Path
+
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import Connection, Engine
+from sqlalchemy.orm import Session
 
 from tripkit.api import create_app
+from tripkit.api.app import get_session
 from tripkit.cli import client as cli_client
+from tripkit.db import create_tables, make_engine
+
+
+@pytest.fixture(autouse=True)
+def _isolate_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Make sure no test ever touches the real database or a real backend."""
+    monkeypatch.setenv("TRIPKIT_DB", str(tmp_path / "unused.db"))
+    monkeypatch.setenv("TRIPKIT_API_URL", "http://127.0.0.1:9")  # closed port
+
+
+@pytest.fixture(scope="session")
+def db_engine(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Engine]:
+    """A fresh SQLite database with all tables, created once per test run."""
+    engine = make_engine(f"sqlite:///{tmp_path_factory.mktemp('db') / 'test.db'}")
+    create_tables(engine)
+    yield engine
+    engine.dispose()
 
 
 @pytest.fixture
-def app(tmp_path) -> FastAPI:
-    """An API instance backed by a fresh SQLite database per test."""
-    return create_app(f"sqlite:///{tmp_path / 'test.db'}")
+def db_connection(db_engine: Engine) -> Iterator[Connection]:
+    """A connection with an open transaction that is rolled back after the test."""
+    with db_engine.connect() as connection:
+        transaction = connection.begin()
+        try:
+            yield connection
+        finally:
+            transaction.rollback()
 
 
 @pytest.fixture
-def api(app: FastAPI) -> TestClient:
+def db_session(db_connection: Connection) -> Iterator[Session]:
+    """A session joined to the test transaction.
+
+    ``commit()`` and ``rollback()`` in application code only act on a SAVEPOINT,
+    so they behave normally but never escape the test's outer transaction.
+    """
+    with Session(
+        bind=db_connection,
+        join_transaction_mode="create_savepoint",
+        expire_on_commit=False,
+    ) as session:
+        yield session
+
+
+@pytest.fixture
+def app(db_engine: Engine, db_session: Session) -> Iterator[FastAPI]:
+    """The API, using the test's database session for every request."""
+    app = create_app(db_engine)
+    app.dependency_overrides[get_session] = lambda: db_session
+    yield app
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def api(app: FastAPI) -> Iterator[TestClient]:
     """HTTP client for calling the API in-process."""
-    return TestClient(app)
+    with TestClient(app) as client:
+        yield client
 
 
 @pytest.fixture

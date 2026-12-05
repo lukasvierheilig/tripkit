@@ -21,6 +21,27 @@ is about _how_ we work.
   - CLI: Typer's `CliRunner`.
 - Tests live in `tests/`.
 
+Test patterns follow "Pytest Design Patterns" (Miloslav Pojman, EuroPython
+2024, [slides](https://pojman.cz/2024/pytest/)):
+
+- **Database isolation.** Every test runs inside a transaction that is rolled
+  back afterwards (`db_connection` → `db_session` in `tests/conftest.py`). The
+  API gets the test's session via `dependency_overrides`. Never create tables,
+  engines or database files in individual tests. `tests/test_db_isolation.py`
+  guards this setup.
+- **Use the fixture chain:** `db_session` for domain/DB tests, `api` for API
+  tests, `backend` for CLI tests (routes the CLI to the in-process API).
+- **Explicit test data.** Each test creates the data it needs, via factory
+  fixtures (e.g. `create_trip(name=...)`) that fill sensible defaults. No
+  shared global test data.
+- **Fixtures close to tests.** Start with ad hoc data in the test; move to a
+  fixture in the test file, then to `conftest.py` only when it's reused.
+- **Fake, don't mock.** External services (e.g. a future AI integration) sit
+  behind a small interface; tests use a fake implementation injected via
+  dependency overrides instead of patching library internals.
+- **Optional integration tests.** Tests that need real external services skip
+  themselves when credentials are missing.
+
 ## Domain language
 
 - Use the terms from [docs/glossary.md](docs/glossary.md) in code, API,

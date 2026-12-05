@@ -9,8 +9,17 @@ class Base(DeclarativeBase):
 
 
 def make_engine(url: str) -> Engine:
-    # The API serves requests from multiple threads; SQLite needs to allow that.
-    return create_engine(url, connect_args={"check_same_thread": False})
+    return create_engine(
+        url,
+        connect_args={
+            # The API serves requests from multiple threads.
+            "check_same_thread": False,
+            # PEP 249 transaction behavior (Python 3.12+): every statement runs
+            # inside a transaction, so SAVEPOINTs and DDL roll back correctly.
+            # Tests rely on this to undo everything a test wrote.
+            "autocommit": False,
+        },
+    )
 
 
 def make_session_factory(engine: Engine) -> sessionmaker:
