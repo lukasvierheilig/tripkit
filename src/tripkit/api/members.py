@@ -50,10 +50,10 @@ def list_members(trip_id: int, session: SessionDep) -> list[MemberRead]:
 )
 def add_member(trip_id: int, data: MemberCreate, session: SessionDep) -> MemberRead:
     """Add a member to a trip."""
-    get_trip_or_404(session, trip_id)
+    trip = get_trip_or_404(session, trip_id)
     ensure_name_is_free(session, trip_id, data.name)
-    member = Member(trip_id=trip_id, **data.model_dump())
-    session.add(member)
+    member = Member(**data.model_dump())
+    trip.members.append(member)
     session.commit()
     return MemberRead.model_validate(member)
 

@@ -53,3 +53,8 @@ def confirm_or_fail(question: str, force: bool) -> None:
         fail("refusing to continue without confirmation; pass --force to skip the prompt.")
     if not typer.confirm(question, default=False):
         fail("aborted.")
+
+
+def format_amount(amount: float, unit: str) -> str:
+    """E.g. ``125 g``, ``0.5 kg``, ``2 pcs``."""
+    return f"{amount:g} {unit}"

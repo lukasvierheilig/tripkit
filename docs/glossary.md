@@ -56,8 +56,8 @@ _Avoid:_ recipe, dish.
 
 ### Ingredient
 
-One line of a meal: a name, an amount per person and a unit,
-e.g. `pasta, 125 g`. Ingredient names are free text.
+One line of a meal: a name, an amount per person (greater than `0`) and a
+unit, e.g. `pasta, 125 g`. Ingredient names are free text.
 
 ### Unit
 

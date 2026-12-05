@@ -24,7 +24,8 @@ from tripkit.api import create_app
 from tripkit.api.deps import get_session
 from tripkit.cli import client as cli_client
 from tripkit.db import create_tables, make_engine
-from tripkit.models import Member, Trip
+from tripkit.domain.units import Unit
+from tripkit.models import Ingredient, Meal, Member, Trip
 
 
 @pytest.fixture(autouse=True)
@@ -64,7 +65,6 @@ def db_session(db_connection: Connection) -> Iterator[Session]:
     with Session(
         bind=db_connection,
         join_transaction_mode="create_savepoint",
-        expire_on_commit=False,
     ) as session:
         yield session
 
@@ -129,3 +129,43 @@ def create_member(db_session: Session, create_trip: Callable[..., Trip]) -> Call
         return member
 
     return create_member
+
+
+@pytest.fixture
+def create_meal(db_session: Session, create_trip: Callable[..., Trip]) -> Callable[..., Meal]:
+    def create_meal(
+        trip: Trip | None = None,
+        name: str = "Test meal",
+        ingredients: list[tuple[str, float, Unit]] | None = None,
+    ) -> Meal:
+        meal = Meal(
+            trip=trip or create_trip(),
+            name=name,
+            ingredients=[
+                Ingredient(name=n, amount=amount, unit=unit)
+                for n, amount, unit in ingredients or []
+            ],
+        )
+        db_session.add(meal)
+        db_session.commit()
+        return meal
+
+    return create_meal
+
+
+@pytest.fixture
+def create_ingredient(
+    db_session: Session, create_meal: Callable[..., Meal]
+) -> Callable[..., Ingredient]:
+    def create_ingredient(
+        meal: Meal | None = None,
+        name: str = "pasta",
+        amount: float = 125,
+        unit: Unit = Unit.G,
+    ) -> Ingredient:
+        ingredient = Ingredient(meal=meal or create_meal(), name=name, amount=amount, unit=unit)
+        db_session.add(ingredient)
+        db_session.commit()
+        return ingredient
+
+    return create_ingredient

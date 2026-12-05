@@ -41,7 +41,7 @@ def _enable_foreign_keys(
 
 
 def make_session_factory(engine: Engine) -> sessionmaker:
-    return sessionmaker(bind=engine, expire_on_commit=False)
+    return sessionmaker(bind=engine)
 
 
 def create_tables(engine: Engine) -> None:

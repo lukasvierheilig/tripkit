@@ -12,12 +12,14 @@ Terms follow the [glossary](glossary.md).
 | Trips         | `GET /trips` · `POST /trips` · `GET /trips/{trip_id}` · `PATCH /trips/{trip_id}` · `DELETE /trips/{trip_id}` |
 | Members       | `GET /trips/{trip_id}/members` · `POST /trips/{trip_id}/members` · `GET /members/{member_id}` · `PATCH /members/{member_id}` · `DELETE /members/{member_id}` |
 | Meals         | `GET /trips/{trip_id}/meals` · `POST /trips/{trip_id}/meals` · `GET /meals/{meal_id}` · `PATCH /meals/{meal_id}` · `DELETE /meals/{meal_id}` |
-| Ingredients   | `POST /meals/{meal_id}/ingredients` · `PATCH /ingredients/{ingredient_id}` · `DELETE /ingredients/{ingredient_id}` |
+| Ingredients   | `POST /meals/{meal_id}/ingredients` · `GET /ingredients/{ingredient_id}` · `PATCH /ingredients/{ingredient_id}` · `DELETE /ingredients/{ingredient_id}` |
 | Shopping list | `GET /trips/{trip_id}/shopping-list` (calculated, read-only) |
 
 **Shallow nesting:** resources are created and listed under their parent
 (`POST /trips/1/members`) but read, updated and deleted by their own ID
-(`/members/7`). A meal's ingredients are returned with `GET /meals/{meal_id}`.
+(`/members/7`). A meal's ingredients are returned with `GET /meals/{meal_id}`,
+and a meal can be created together with its ingredients
+(`POST /trips/{trip_id}/meals` with an `ingredients` list).
 
 ## Data
 
@@ -25,7 +27,7 @@ Terms follow the [glossary](glossary.md).
 Trip        id, name, start_date?, end_date?
 Member      id, trip_id, name (unique per trip, ignoring case), portion_factor = 1.0 (> 0, ≤ 10),
             dietary_restrictions: list[str] = [] (stored lowercase, no duplicates)
-Meal        id, trip_id, name, ingredients: list[Ingredient]
+Meal        id, trip_id, name, ingredients: list[Ingredient] (oldest first)
 Ingredient  id, meal_id, name, amount (> 0, per person), unit: g | kg | ml | l | pcs
 ```
 

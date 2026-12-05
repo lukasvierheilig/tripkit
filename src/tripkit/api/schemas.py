@@ -5,6 +5,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
+from tripkit.domain.units import Unit
 from tripkit.models import NAME_MAX_LENGTH
 
 PORTION_FACTOR_MAX = 10.0
@@ -115,9 +116,7 @@ class MemberUpdate(BaseModel):
 
     @model_validator(mode="after")
     def _check(self) -> Self:
-        for field in ("name", "portion_factor", "dietary_restrictions"):
-            if field in self.model_fields_set and getattr(self, field) is None:
-                raise ValueError(f"{field} must not be null")
+        _reject_nulls(self, "name", "portion_factor", "dietary_restrictions")
         if self.dietary_restrictions is not None:
             self.dietary_restrictions = unique_in_order(self.dietary_restrictions)
         return self
@@ -131,3 +130,78 @@ class MemberRead(BaseModel):
     name: str
     portion_factor: float
     dietary_restrictions: list[str]
+
+
+def _reject_nulls(model: BaseModel, *fields: str) -> None:
+    """In partial updates, a field may be omitted but not set to null."""
+    for field in fields:
+        if field in model.model_fields_set and getattr(model, field) is None:
+            raise ValueError(f"{field} must not be null")
+
+
+# --- Ingredients -------------------------------------------------------------
+
+Amount = Annotated[
+    float,
+    Field(gt=0, description="Amount per person (portion factor 1.0).", examples=[125, 0.5]),
+]
+UnitField = Annotated[Unit, Field(description="Unit of the amount.", examples=["g"])]
+
+
+class IngredientCreate(BaseModel):
+    name: Name = Field(description="Free text; matched by name on the shopping list.")
+    amount: Amount
+    unit: UnitField
+
+
+class IngredientUpdate(BaseModel):
+    """Partial update: only the fields that are sent are changed."""
+
+    name: Name | None = None
+    amount: Amount | None = None
+    unit: UnitField | None = None
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        _reject_nulls(self, "name", "amount", "unit")
+        return self
+
+
+class IngredientRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    meal_id: int
+    name: str
+    amount: float
+    unit: Unit
+
+
+# --- Meals -------------------------------------------------------------------
+
+
+class MealCreate(BaseModel):
+    name: Name = Field(examples=["Pasta bolognese"])
+    ingredients: list[IngredientCreate] = Field(
+        default=[], description="Optional ingredients to add right away."
+    )
+
+
+class MealUpdate(BaseModel):
+    """Partial update of the meal itself; ingredients have their own endpoints."""
+
+    name: Name | None = None
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        _reject_nulls(self, "name")
+        return self
+
+
+class MealRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    trip_id: int
+    name: str
+    ingredients: list[IngredientRead]

@@ -17,5 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   API (`/trips/{id}/members`, `/members/{id}`) and the CLI (`tripkit member …`).
   Each member has a portion factor and optional dietary restrictions; names are
   unique within a trip, ignoring case.
-- Deleting a trip also deletes its members.
+- Meals and ingredients: plan the meals of a trip through the API
+  (`/trips/{id}/meals`, `/meals/{id}`, `/meals/{id}/ingredients`,
+  `/ingredients/{id}`) and the CLI (`tripkit meal …`, `tripkit ingredient …`).
+  Ingredient amounts are per person in `g`, `kg`, `ml`, `l` or `pcs`.
+- Deleting a trip also deletes its members, meals and ingredients; deleting a
+  meal deletes its ingredients.
 - `tripkit --version`; the version is also shown in the API docs.

@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from sqlalchemy import Engine, text
 
 from tripkit import __version__, config
-from tripkit.api import members, trips
+from tripkit.api import meals, members, trips
 from tripkit.api.deps import SessionDep
 from tripkit.api.schemas import Health
 from tripkit.db import create_tables, make_engine, make_session_factory
@@ -26,4 +26,5 @@ def create_app(engine: Engine | None = None) -> FastAPI:
 
     app.include_router(trips.router)
     app.include_router(members.router)
+    app.include_router(meals.router)
     return app
