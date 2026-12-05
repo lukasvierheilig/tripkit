@@ -5,7 +5,7 @@ from typing import Annotated
 import typer
 
 from tripkit import __version__
-from tripkit.cli import ingredients, meals, members, trips
+from tripkit.cli import ingredients, meals, members, shopping, trips
 from tripkit.cli.common import call, console
 
 app = typer.Typer(
@@ -16,6 +16,7 @@ app.add_typer(trips.app, name="trip")
 app.add_typer(members.app, name="member")
 app.add_typer(meals.app, name="meal")
 app.add_typer(ingredients.app, name="ingredient")
+app.command("shopping-list")(shopping.shopping_list)
 
 
 def _print_version(value: bool) -> None:

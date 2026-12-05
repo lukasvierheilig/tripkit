@@ -205,3 +205,24 @@ class MealRead(BaseModel):
     trip_id: int
     name: str
     ingredients: list[IngredientRead]
+
+
+# --- Shopping list -----------------------------------------------------------
+
+
+class ShoppingListItemRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    name: str
+    amount: float = Field(description="Total amount to buy, rounded up.")
+    unit: Unit
+
+
+class ShoppingListRead(BaseModel):
+    trip_id: int
+    total_portions: float = Field(description="Sum of the members' portion factors.")
+    items: list[ShoppingListItemRead] = Field(description="Sorted alphabetically by name.")
+    dietary_restrictions: dict[str, list[str]] = Field(
+        description="Member names per dietary restriction label.",
+        examples=[{"vegetarian": ["Anna"], "gluten-free": ["Ben"]}],
+    )

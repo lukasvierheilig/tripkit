@@ -86,3 +86,18 @@ def _item(name: str, amount_in_base_unit: float, dimension: Dimension) -> Shoppi
     if large_unit is not None and amount >= 1000:
         return ShoppingListItem(name, amount / 1000, large_unit)
     return ShoppingListItem(name, amount, base_unit)
+
+
+def restrictions_overview(
+    members: Iterable[tuple[str, Iterable[str]]],
+) -> dict[str, list[str]]:
+    """Which members have which dietary restriction, e.g. ``{"vegan": ["Anna"]}``.
+
+    ``members`` are ``(name, restrictions)`` pairs. Labels are sorted
+    alphabetically; names keep the order in which the members were given.
+    """
+    overview: dict[str, list[str]] = {}
+    for name, restrictions in members:
+        for label in restrictions:
+            overview.setdefault(label, []).append(name)
+    return dict(sorted(overview.items()))

@@ -7,6 +7,7 @@ from tripkit.domain.shopping import (
     ShoppingListItem,
     build_shopping_list,
     normalize_name,
+    restrictions_overview,
     total_portions,
 )
 from tripkit.domain.units import Unit
@@ -197,3 +198,21 @@ def test_realistic_trip() -> None:
         item("Pasta", 1.1, Unit.KG),
         item("tomatoes", 8, Unit.PCS),
     ]
+
+
+class TestRestrictionsOverview:
+    def test_groups_members_by_label(self) -> None:
+        overview = restrictions_overview(
+            [
+                ("Anna", ["vegetarian", "gluten-free"]),
+                ("Ben", []),
+                ("Carla", ["vegetarian"]),
+            ]
+        )
+
+        assert overview == {"gluten-free": ["Anna"], "vegetarian": ["Anna", "Carla"]}
+        assert list(overview) == ["gluten-free", "vegetarian"]  # sorted labels
+
+    def test_no_restrictions(self) -> None:
+        assert restrictions_overview([("Anna", []), ("Ben", [])]) == {}
+        assert restrictions_overview([]) == {}

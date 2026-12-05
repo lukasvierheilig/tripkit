@@ -23,4 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Ingredient amounts are per person in `g`, `kg`, `ml`, `l` or `pcs`.
 - Deleting a trip also deletes its members, meals and ingredients; deleting a
   meal deletes its ingredients.
+- Shopping list: `GET /trips/{id}/shopping-list` and
+  `tripkit shopping-list --trip ID` show everything to buy for a trip. Amounts
+  are scaled to the members' portion factors, combined across meals by
+  ingredient name, converted between g/kg and ml/l, and always rounded up.
+  Members' dietary restrictions are listed alongside.
 - `tripkit --version`; the version is also shown in the API docs.
