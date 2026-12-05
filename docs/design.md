@@ -104,6 +104,8 @@ Guiding principles:
 - **Local only.** The backend, the SQLite database and the frontends all run on
   the user's own machine; frontends talk to the backend over localhost.
   Hosting the backend elsewhere is a distant maybe, not a goal for the MVP.
+- **Backend runs independently.** The backend is started manually as its own
+  process. The CLI and TUI only connect to it; they never start or manage it.
 
 ## 8. Technology
 
@@ -153,6 +155,4 @@ The MVP is done when this path works end-to-end through the API and the CLI.
 
 ## 10. Open Questions
 
-- How is the local backend started — manually, or automatically by the CLI/TUI
-  when needed?
 - How (and whether) do friends ever get access?
