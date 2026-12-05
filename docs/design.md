@@ -1,6 +1,6 @@
 # tripkit — Design Document
 
-> Status: **Draft v0.1** — brainstorming phase
+> Status: **Draft v0.2** — MVP scoped, ready for implementation
 > Last updated: 2026-12-05
 
 ## 1. Vision
@@ -47,7 +47,7 @@ access trips themselves would only be revisited if the backend is ever hosted.
 
 ### 6.1 Trips
 
-The central concept. A trip has a name, a time frame and a group of participants.
+The central concept. A trip has a name, an optional time frame and a group of participants.
 All other features belong to a trip.
 
 ### 6.2 Shared Payments
@@ -91,7 +91,7 @@ Not planned, just captured:
            └──────┬──────┘
                   │
            ┌──────┴──────┐
-           │   Storage   │
+           │   Storage   │  SQLite
            └─────────────┘
 ```
 
