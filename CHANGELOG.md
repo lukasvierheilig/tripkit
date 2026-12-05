@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-05
+
+First release: the MVP. Plan a trip from the terminal — create it, add members
+with portion factors and dietary restrictions, plan meals, and get a shopping
+list with amounts calculated for the group.
+
 ### Added
 
 - Backend API (FastAPI) with SQLite storage, started manually with `tripkit-server`.
@@ -29,3 +35,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ingredient name, converted between g/kg and ml/l, and always rounded up.
   Members' dietary restrictions are listed alongside.
 - `tripkit --version`; the version is also shown in the API docs.
+
+[Unreleased]: https://github.com/lukasvierheilig/tripkit/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/lukasvierheilig/tripkit/releases/tag/v0.1.0
