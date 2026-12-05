@@ -35,6 +35,7 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["--strict-markers"]
+filterwarnings = ["error"]  # warnings fail the test run (definition of done)
 
 [tool.ruff]
 line-length = 100

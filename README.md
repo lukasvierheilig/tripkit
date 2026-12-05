@@ -1,5 +1,7 @@
 # tripkit
 
+[![CI](https://github.com/lukasvierheilig/tripkit/actions/workflows/ci.yml/badge.svg)](https://github.com/lukasvierheilig/tripkit/actions/workflows/ci.yml)
+
 Plan and run trips with friends from the terminal.
 
 See [docs/design.md](docs/design.md) for the design and

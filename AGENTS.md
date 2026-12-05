@@ -40,13 +40,26 @@ A task is only finished when **all** of these pass with **no errors and no
 warnings** — fix every warning, don't leave any for later:
 
 ```sh
+uv lock --check
 uv run ruff check .
 uv run ruff format --check .
-uv run basedpyright
+uv run basedpyright --warnings
 uv run pytest
 ```
 
-This applies before every commit and before reporting work as done.
+This applies before every commit and before reporting work as done. pytest
+treats warnings as errors (`filterwarnings = ["error"]`), and
+`basedpyright --warnings` fails on warnings too.
+
+## Continuous integration
+
+- GitHub Actions (`.github/workflows/ci.yml`) runs exactly the checks above on
+  every push to `main` and every pull request, plus `uv build`. A red CI is a
+  blocker: fix it before doing anything else.
+- Shared setup (uv, cache, `uv sync --locked`) lives in the composite action
+  `.github/actions/setup`. The uv version there matches the one used locally.
+- Third-party actions are pinned to a full commit SHA with the version in a
+  comment (e.g. `@3d3c42e… # v7.0.1`), so a moved tag can't change what runs.
 
 ## Testing
 

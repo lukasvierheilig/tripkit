@@ -1,0 +1,24 @@
+name: Set up uv and dependencies
+description: >
+  Installs uv (with caching) and, unless disabled, the project's locked
+  dependencies including the Python version from .python-version.
+
+inputs:
+  sync:
+    description: Install the locked dependencies with `uv sync --locked`.
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Install uv
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        version: "0.13.10"
+        enable-cache: true
+        cache-python: true
+
+    - name: Install dependencies
+      if: inputs.sync == 'true'
+      shell: bash
+      run: uv sync --locked
