@@ -48,3 +48,15 @@ def status() -> None:
     """
     call("GET", "/health")
     console().print("Backend is up.")
+
+
+@app.command()
+def tui() -> None:
+    """Open the interactive terminal UI (needs a running backend).
+
+    Example: tripkit tui
+    """
+    # Imported here so that other commands don't pay for loading Textual.
+    from tripkit.tui.app import run
+
+    run()

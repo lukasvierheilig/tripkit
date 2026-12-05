@@ -7,7 +7,7 @@ from typing import Annotated, Any, NoReturn
 import typer
 from rich.console import Console
 
-from tripkit.cli import client
+from tripkit import client
 
 JsonOption = Annotated[bool, typer.Option("--json", help="Output JSON instead of a table.")]
 

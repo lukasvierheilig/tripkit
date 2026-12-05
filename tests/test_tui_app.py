@@ -1,0 +1,93 @@
+"""TUI: help, quitting, the backend-unavailable screen and `tripkit tui`."""
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from typer.testing import CliRunner
+
+from tripkit import client as api_client
+from tripkit.cli.main import app as cli
+from tripkit.tui import app as tui_module
+from tripkit.tui.dialogs import BackendUnavailableScreen, HelpScreen
+from tripkit.tui.trips import TripListScreen
+
+from .conftest import RecordingApp
+
+pytestmark = pytest.mark.anyio
+
+
+@pytest.mark.usefixtures("backend")
+async def test_starts_on_the_trip_list(tui: RecordingApp) -> None:
+    async with tui.run_test() as pilot:
+        assert isinstance(pilot.app.screen, TripListScreen)
+        assert pilot.app.title == "tripkit"
+
+
+@pytest.mark.parametrize("close", ["question_mark", "escape"])
+@pytest.mark.usefixtures("backend")
+async def test_help_opens_and_closes(tui: RecordingApp, close: str) -> None:
+    async with tui.run_test() as pilot:
+        await pilot.press("question_mark")
+        assert isinstance(pilot.app.screen, HelpScreen)
+
+        await pilot.press(close)
+        await pilot.pause()
+        assert isinstance(pilot.app.screen, TripListScreen)
+
+
+@pytest.mark.usefixtures("backend")
+async def test_help_does_not_stack(tui: RecordingApp) -> None:
+    async with tui.run_test() as pilot:
+        await pilot.press("question_mark")
+        tui.action_help()
+        await pilot.pause()
+
+        assert len(pilot.app.screen_stack) == 3  # default screen, trip list, help
+
+
+@pytest.mark.usefixtures("backend")
+async def test_q_quits(tui: RecordingApp) -> None:
+    async with tui.run_test() as pilot:
+        await pilot.press("q")
+        await pilot.pause()
+        assert not pilot.app.is_running
+
+
+async def test_backend_down_shows_a_retry_screen(
+    tui: RecordingApp, app: FastAPI, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # No `backend` fixture: requests go to a closed port.
+    async with tui.run_test() as pilot:
+        screen = pilot.app.screen
+        assert isinstance(screen, BackendUnavailableScreen)
+        assert screen.url == "http://127.0.0.1:9"
+
+        await pilot.press("r")  # still down: the screen comes back
+        await pilot.pause()
+        assert isinstance(pilot.app.screen, BackendUnavailableScreen)
+
+        monkeypatch.setattr(api_client, "get_client", lambda: TestClient(app))
+        await pilot.click("#retry")
+        await pilot.pause()
+        assert isinstance(pilot.app.screen, TripListScreen)
+
+
+async def test_backend_down_screen_can_quit(tui: RecordingApp) -> None:
+    async with tui.run_test() as pilot:
+        await pilot.click("#quit")
+        await pilot.pause()
+        assert not pilot.app.is_running
+
+
+def test_cli_starts_the_tui(monkeypatch: pytest.MonkeyPatch) -> None:
+    started: list[bool] = []
+
+    def fake_run(_: tui_module.TripkitApp) -> None:
+        started.append(True)
+
+    monkeypatch.setattr(tui_module.TripkitApp, "run", fake_run)
+
+    result = CliRunner().invoke(cli, ["tui"])
+
+    assert result.exit_code == 0
+    assert started == [True]

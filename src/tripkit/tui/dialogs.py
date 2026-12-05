@@ -1,0 +1,121 @@
+"""Modal screens shared by the whole TUI: help, confirmation, backend unavailable."""
+
+from collections.abc import Callable
+from typing import Any, ClassVar, override
+
+from textual import getters
+from textual.app import App, ComposeResult
+from textual.binding import Binding, BindingType
+from textual.containers import Horizontal, Vertical
+from textual.screen import ModalScreen
+from textual.widgets import Button, Label, Markdown
+
+from tripkit import config
+from tripkit.tui.base import BaseApp
+
+HELP_TEXT = """\
+# tripkit — keys
+
+| Key | Where | Action |
+| --- | --- | --- |
+| `↑` `↓` | lists | Move the cursor |
+| `Enter` | trip list | Open the trip |
+| `n` | trip list | New trip |
+| `d` | trip list | Delete the trip (asks first) |
+| `r` | everywhere | Reload from the backend |
+| `Escape` | everywhere | Back / cancel |
+| `?` | everywhere | This help |
+| `q` | everywhere | Quit |
+
+Changes you make here are shown right away. Changes made elsewhere, e.g. with
+the `tripkit` CLI, appear after pressing `r`.
+"""
+
+
+class HelpScreen(ModalScreen[None]):
+    """The keys of the TUI."""
+
+    app = getters.app(BaseApp)
+
+    BINDINGS: ClassVar[list[BindingType]] = [
+        Binding("escape,question_mark", "close", "Close"),
+    ]
+
+    @override
+    def compose(self) -> ComposeResult:
+        with Vertical(classes="dialog"):
+            yield Markdown(HELP_TEXT)
+
+    def action_close(self) -> None:
+        self.dismiss()
+
+
+class ConfirmScreen(ModalScreen[bool]):
+    """Ask a yes/no question. Returns ``True`` for yes; anything else is no."""
+
+    app = getters.app(BaseApp)
+
+    BINDINGS: ClassVar[list[BindingType]] = [
+        Binding("y", "answer(True)", "Yes"),
+        Binding("n,escape", "answer(False)", "No"),
+    ]
+
+    def __init__(self, question: str) -> None:
+        super().__init__()
+        self.question: str = question
+
+    @override
+    def compose(self) -> ComposeResult:
+        with Vertical(classes="dialog"):
+            yield Label(self.question)
+            with Horizontal(classes="buttons"):
+                yield Button("Yes", id="yes", variant="error")
+                yield Button("No", id="no", variant="primary")
+
+    def on_mount(self) -> None:
+        self.query_one("#no", Button).focus()
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        self.dismiss(event.button.id == "yes")
+
+    def action_answer(self, answer: bool) -> None:
+        self.dismiss(answer)
+
+
+class BackendUnavailableScreen(ModalScreen[None]):
+    """Shown instead of crashing when the backend can't be reached."""
+
+    app = getters.app(BaseApp)
+
+    BINDINGS: ClassVar[list[BindingType]] = [
+        Binding("r", "retry", "Retry"),
+    ]
+
+    def __init__(self, url: str) -> None:
+        super().__init__()
+        self.url: str = url
+
+    @override
+    def compose(self) -> ComposeResult:
+        with Vertical(classes="dialog"):
+            yield Label(f"Can't reach the tripkit backend at {self.url}.", id="message")
+            yield Label(
+                "Start it with `tripkit-server`, or set TRIPKIT_API_URL if it runs elsewhere."
+            )
+            with Horizontal(classes="buttons"):
+                yield Button("Retry", id="retry", variant="primary")
+                yield Button("Quit", id="quit")
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "retry":
+            self.action_retry()
+        else:
+            self.app.exit()
+
+    def action_retry(self) -> None:
+        self.dismiss()
+
+
+def show_backend_unavailable(app: App[Any], retry: Callable[[], None]) -> None:
+    """Show the backend-unavailable screen; ``retry`` runs when the user retries."""
+    app.push_screen(BackendUnavailableScreen(config.api_url()), lambda _: retry())

@@ -10,7 +10,7 @@ uv tool install git+https://github.com/lukasvierheilig/tripkit@v0.1.0
 ```
 
 This provides two commands: `tripkit-server` (the backend) and `tripkit` (the
-command line).
+command line, including the terminal UI `tripkit tui`).
 
 ## Start the backend
 
@@ -106,6 +106,25 @@ Every command explains itself with `-h`, including examples:
 tripkit member update -h
 ```
 
+## Terminal UI (preview)
+
+`tripkit tui` opens a full-screen interface. It needs the backend too. So far
+it shows the list of trips; members, meals and the shopping list follow in the
+next versions.
+
+| Key | Action |
+|---|---|
+| `↑` `↓` | Move through the trips |
+| `Enter` | Open the trip |
+| `n` | Create a trip |
+| `d` | Delete the trip (asks first) |
+| `r` | Reload, e.g. after changes made with the command line |
+| `Escape` | Back / cancel |
+| `?` | Help |
+| `q` | Quit |
+
+If the backend isn't running, the TUI says so and offers to retry once it is.
+
 ## Output for scripts
 
 Commands that show data accept `--json`:
@@ -125,7 +144,7 @@ usage.
 | `TRIPKIT_DB` | `~/.local/share/tripkit/tripkit.db` | backend |
 | `TRIPKIT_HOST` | `127.0.0.1` | backend |
 | `TRIPKIT_PORT` | `8000` | backend |
-| `TRIPKIT_API_URL` | `http://127.0.0.1:8000` | command line |
+| `TRIPKIT_API_URL` | `http://127.0.0.1:8000` | command line, TUI |
 
 ## Troubleshooting
 

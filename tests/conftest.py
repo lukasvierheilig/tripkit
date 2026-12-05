@@ -13,19 +13,22 @@ Fixture chain::
 from collections.abc import Callable, Iterator
 from datetime import date
 from pathlib import Path
+from typing import override
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import Connection, Engine
 from sqlalchemy.orm import Session
+from textual.notifications import SeverityLevel
 
+from tripkit import client as api_client
 from tripkit.api.app import create_app
 from tripkit.api.deps import get_session
-from tripkit.cli import client as cli_client
 from tripkit.db import make_engine
 from tripkit.domain.units import Unit
 from tripkit.models import Ingredient, Meal, Member, Trip, create_tables
+from tripkit.tui.app import TripkitApp
 
 
 @pytest.fixture(autouse=True)
@@ -87,9 +90,39 @@ def api(app: FastAPI) -> Iterator[TestClient]:
 
 @pytest.fixture
 def backend(app: FastAPI, monkeypatch: pytest.MonkeyPatch) -> FastAPI:
-    """Route CLI requests to the in-process API instead of a real server."""
-    monkeypatch.setattr(cli_client, "get_client", lambda: TestClient(app))
+    """Route CLI and TUI requests to the in-process API instead of a real server."""
+    monkeypatch.setattr(api_client, "get_client", lambda: TestClient(app))
     return app
+
+
+class RecordingApp(TripkitApp):
+    """The TUI app, remembering its notifications so tests can check them."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.notifications: list[tuple[str, SeverityLevel]] = []
+
+    @override
+    def notify(
+        self,
+        message: str,
+        *,
+        title: str = "",
+        severity: SeverityLevel = "information",
+        timeout: float | None = None,
+        markup: bool = True,
+    ) -> None:
+        self.notifications.append((message, severity))
+        super().notify(message, title=title, severity=severity, timeout=timeout, markup=markup)
+
+
+@pytest.fixture
+def tui() -> RecordingApp:
+    """The TUI app; run it with ``async with tui.run_test() as pilot``.
+
+    Combine with ``backend`` to talk to the in-process API.
+    """
+    return RecordingApp()
 
 
 # --- Factory fixtures: create explicit test data with sensible defaults ------

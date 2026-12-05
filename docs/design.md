@@ -229,13 +229,14 @@ The MVP is done when this path works end-to-end through the API and the CLI.
 3. **Documentation** — documentation site built from `docs/`: user guide for
    the CLI, the existing design, glossary and API pages, and the changelog.
 4. **TUI (completes v0.2.0)** — see [9.3 TUI MVP](#93-tui-mvp).
-   1. Shared, typed API client used by CLI and TUI (no behavior change).
-   2. TUI skeleton: `tripkit tui`, trip list (create, delete), help, reload,
-      backend-unavailable screen.
-   3. Trip view: members tab with editing and total portions.
-   4. Meals tab: meals and their ingredients with editing.
-   5. Shopping list tab, updated after every change; user guide; release
-      **v0.2.0**.
+   1. TUI skeleton: `tripkit tui`, trip list (create, delete), help, reload,
+      backend-unavailable screen. Starts the shared, typed API client
+      (`tripkit/client.py`) with the calls the TUI needs. ✅
+   2. Trip view: members tab with editing and total portions.
+   3. Meals tab: meals and their ingredients with editing.
+   4. Shopping list tab, updated after every change.
+   5. CLI moved onto the typed client (no behavior change); user guide;
+      release **v0.2.0**.
 5. **Shared payments** — end-to-end through API, CLI and TUI.
 6. **AI-assisted food planning** — let AI suggest meals and quantities.
 7. **Maybe: going online** — only if the backend is ever hosted; friend access
