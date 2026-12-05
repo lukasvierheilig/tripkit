@@ -24,7 +24,7 @@ from tripkit.api import create_app
 from tripkit.api.deps import get_session
 from tripkit.cli import client as cli_client
 from tripkit.db import create_tables, make_engine
-from tripkit.models import Trip
+from tripkit.models import Member, Trip
 
 
 @pytest.fixture(autouse=True)
@@ -106,3 +106,26 @@ def create_trip(db_session: Session) -> Callable[..., Trip]:
         return trip
 
     return create_trip
+
+
+@pytest.fixture
+def create_member(db_session: Session, create_trip: Callable[..., Trip]) -> Callable[..., Member]:
+    counter = iter(range(1, 1_000_000))
+
+    def create_member(
+        trip: Trip | None = None,
+        name: str | None = None,
+        portion_factor: float = 1.0,
+        dietary_restrictions: list[str] | None = None,
+    ) -> Member:
+        member = Member(
+            trip=trip or create_trip(),
+            name=name or f"Member {next(counter)}",
+            portion_factor=portion_factor,
+            dietary_restrictions=dietary_restrictions or [],
+        )
+        db_session.add(member)
+        db_session.commit()
+        return member
+
+    return create_member

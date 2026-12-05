@@ -14,8 +14,9 @@ optional time frame and members. Everything else belongs to a trip.
 ### Member
 
 A person taking part in a trip. Members are added by name and do not use the
-app themselves. A member has a portion factor and may have dietary
-restrictions.
+app themselves. Names are unique within a trip, ignoring case ("Anna" and
+"anna" are the same member). A member has a portion factor and may have
+dietary restrictions.
 
 _Avoid:_ participant, guest, traveler, person.
 
@@ -31,7 +32,8 @@ member of them.
 ### Portion factor
 
 How much a member eats relative to an average adult. Defaults to `1.0`;
-e.g. `0.5` for a child, `1.5` for a big eater.
+e.g. `0.5` for a child, `1.5` for a big eater. Must be greater than `0` and at
+most `10`.
 
 ### Total portions
 
@@ -41,8 +43,8 @@ scaled by this number.
 ### Dietary restriction
 
 A simple label on a member describing what they can or will not eat, e.g.
-`vegetarian`, `gluten-free`. In the MVP, restrictions are only shown, not
-acted upon.
+`vegetarian`, `gluten-free`. Labels are stored lowercase without duplicates.
+In the MVP, restrictions are only shown, not acted upon.
 
 ### Meal
 

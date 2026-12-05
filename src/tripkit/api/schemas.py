@@ -7,10 +7,26 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 
 from tripkit.models import NAME_MAX_LENGTH
 
+PORTION_FACTOR_MAX = 10.0
+RESTRICTION_MAX_LENGTH = 50
+
 Name = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=1, max_length=NAME_MAX_LENGTH),
 ]
+
+
+Restriction = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True, to_lower=True, min_length=1, max_length=RESTRICTION_MAX_LENGTH
+    ),
+]
+
+
+def unique_in_order(values: list[str]) -> list[str]:
+    """Drop duplicates, keeping the first occurrence."""
+    return list(dict.fromkeys(values))
 
 
 def check_date_order(start_date: date | None, end_date: date | None) -> None:
@@ -55,3 +71,63 @@ class TripRead(BaseModel):
     name: str
     start_date: date | None
     end_date: date | None
+
+
+# --- Members -----------------------------------------------------------------
+
+PortionFactor = Annotated[
+    float,
+    Field(
+        gt=0,
+        le=PORTION_FACTOR_MAX,
+        description="How much the member eats relative to an average adult.",
+        examples=[1.0, 0.5, 1.5],
+    ),
+]
+Restrictions = Annotated[
+    list[Restriction],
+    Field(
+        description="Dietary restriction labels, stored lowercase without duplicates.",
+        examples=[["vegetarian", "gluten-free"]],
+    ),
+]
+
+
+class MemberCreate(BaseModel):
+    name: Name = Field(description="Name, unique within the trip (ignoring case).")
+    portion_factor: PortionFactor = 1.0
+    dietary_restrictions: Restrictions = []
+
+    @model_validator(mode="after")
+    def _dedupe_restrictions(self) -> Self:
+        self.dietary_restrictions = unique_in_order(self.dietary_restrictions)
+        return self
+
+
+class MemberUpdate(BaseModel):
+    """Partial update: only the fields that are sent are changed."""
+
+    name: Name | None = None
+    portion_factor: PortionFactor | None = None
+    dietary_restrictions: Restrictions | None = Field(
+        default=None, description="Replaces all restrictions; `[]` removes them."
+    )
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        for field in ("name", "portion_factor", "dietary_restrictions"):
+            if field in self.model_fields_set and getattr(self, field) is None:
+                raise ValueError(f"{field} must not be null")
+        if self.dietary_restrictions is not None:
+            self.dietary_restrictions = unique_in_order(self.dietary_restrictions)
+        return self
+
+
+class MemberRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    trip_id: int
+    name: str
+    portion_factor: float
+    dietary_restrictions: list[str]

@@ -5,7 +5,7 @@ from typing import Annotated
 import typer
 
 from tripkit import __version__
-from tripkit.cli import trips
+from tripkit.cli import members, trips
 from tripkit.cli.common import call, console
 
 app = typer.Typer(
@@ -13,6 +13,7 @@ app = typer.Typer(
     context_settings={"help_option_names": ["-h", "--help"]},
 )
 app.add_typer(trips.app, name="trip")
+app.add_typer(members.app, name="member")
 
 
 def _print_version(value: bool) -> None:

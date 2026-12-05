@@ -23,7 +23,8 @@ Terms follow the [glossary](glossary.md).
 
 ```text
 Trip        id, name, start_date?, end_date?
-Member      id, trip_id, name, portion_factor = 1.0 (> 0), dietary_restrictions: list[str] = []
+Member      id, trip_id, name (unique per trip, ignoring case), portion_factor = 1.0 (> 0, ≤ 10),
+            dietary_restrictions: list[str] = [] (stored lowercase, no duplicates)
 Meal        id, trip_id, name, ingredients: list[Ingredient]
 Ingredient  id, meal_id, name, amount (> 0, per person), unit: g | kg | ml | l | pcs
 ```
@@ -46,7 +47,7 @@ Shopping list response:
 
 - **Status codes:** create → `201` with the created object; `PATCH` updates
   only the fields sent; delete → `204`; unknown ID → `404`; invalid input →
-  `422`.
+  `422`; name already taken → `409`.
 - **Cascading deletes:** deleting a trip deletes its members, meals and
   ingredients; deleting a meal deletes its ingredients.
 - **Amounts** are plain floats. Rounding and readable units are handled by the
@@ -54,8 +55,3 @@ Shopping list response:
 - **Ingredient names** are stored as entered and only normalized when the
   shopping list combines them.
 - **No version prefix** — local only, and all clients are under our control.
-
-## Open
-
-- Should member names be unique within a trip? Decide when the CLI starts
-  referring to members by name.
