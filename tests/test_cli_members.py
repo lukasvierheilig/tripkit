@@ -4,7 +4,8 @@ from collections.abc import Callable
 import pytest
 from typer.testing import CliRunner
 
-from tripkit.cli import app, common
+from tripkit.cli import common
+from tripkit.cli.main import app
 from tripkit.models import Member, Trip
 
 CreateTrip = Callable[..., Trip]

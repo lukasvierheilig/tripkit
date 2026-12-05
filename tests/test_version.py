@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
 import tripkit
-from tripkit.cli import app
+from tripkit.cli.main import app
 
 
 def test_version_comes_from_package_metadata() -> None:

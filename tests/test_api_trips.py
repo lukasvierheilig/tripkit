@@ -57,7 +57,7 @@ class TestCreate:
             "end before start",
         ],
     )
-    def test_rejects_invalid_input(self, api: TestClient, payload: dict) -> None:
+    def test_rejects_invalid_input(self, api: TestClient, payload: dict[str, object]) -> None:
         assert api.post("/trips", json=payload).status_code == 422
 
 
@@ -122,7 +122,7 @@ class TestUpdate:
 
     @pytest.mark.parametrize("payload", [{"name": None}, {"name": " "}])
     def test_rejects_invalid_name(
-        self, api: TestClient, create_trip: CreateTrip, payload: dict
+        self, api: TestClient, create_trip: CreateTrip, payload: dict[str, object]
     ) -> None:
         trip = create_trip()
 

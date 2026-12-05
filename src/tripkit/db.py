@@ -3,7 +3,7 @@
 import sqlite3
 
 from sqlalchemy import Engine, create_engine, event
-from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.pool import ConnectionPoolEntry
 
 
@@ -36,16 +36,9 @@ def _enable_foreign_keys(
     one is always open — so switch to autocommit just for this statement.
     """
     dbapi_connection.autocommit = True
-    dbapi_connection.execute("PRAGMA foreign_keys = ON")
+    _ = dbapi_connection.execute("PRAGMA foreign_keys = ON")
     dbapi_connection.autocommit = False
 
 
-def make_session_factory(engine: Engine) -> sessionmaker:
+def make_session_factory(engine: Engine) -> sessionmaker[Session]:
     return sessionmaker(bind=engine)
-
-
-def create_tables(engine: Engine) -> None:
-    """Create all tables that don't exist yet. Migrations come later if needed."""
-    import tripkit.models  # noqa: F401  (registers the models on Base.metadata)
-
-    Base.metadata.create_all(engine)

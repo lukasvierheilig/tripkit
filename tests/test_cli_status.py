@@ -1,7 +1,7 @@
 import pytest
 from typer.testing import CliRunner
 
-from tripkit.cli import app
+from tripkit.cli.main import app
 
 runner = CliRunner()
 

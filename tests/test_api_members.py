@@ -2,7 +2,7 @@ from collections.abc import Callable
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from tripkit.models import Member, Trip
@@ -73,7 +73,7 @@ class TestAdd:
         ],
     )
     def test_rejects_invalid_input(
-        self, api: TestClient, create_trip: CreateTrip, payload: dict
+        self, api: TestClient, create_trip: CreateTrip, payload: dict[str, object]
     ) -> None:
         trip = create_trip()
 
@@ -179,7 +179,9 @@ class TestUpdate:
         "payload",
         [{"name": None}, {"portion_factor": None}, {"dietary_restrictions": None}],
     )
-    def test_rejects_null(self, api: TestClient, create_member: CreateMember, payload) -> None:
+    def test_rejects_null(
+        self, api: TestClient, create_member: CreateMember, payload: dict[str, object]
+    ) -> None:
         member = create_member()
 
         assert api.patch(f"/members/{member.id}", json=payload).status_code == 422
@@ -220,6 +222,6 @@ def test_database_cascades_member_deletion(
     trip = create_trip()
     create_member(trip=trip)
 
-    db_session.execute(Trip.__table__.delete().where(Trip.id == trip.id))
+    db_session.execute(delete(Trip).where(Trip.id == trip.id))
 
     assert db_session.scalar(select(func.count()).select_from(Member)) == 0

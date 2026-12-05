@@ -3,7 +3,7 @@
 import uvicorn
 
 from tripkit import config
-from tripkit.api import create_app
+from tripkit.api.app import create_app
 
 
 def main() -> None:

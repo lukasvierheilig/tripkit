@@ -20,12 +20,12 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Connection, Engine
 from sqlalchemy.orm import Session
 
-from tripkit.api import create_app
+from tripkit.api.app import create_app
 from tripkit.api.deps import get_session
 from tripkit.cli import client as cli_client
-from tripkit.db import create_tables, make_engine
+from tripkit.db import make_engine
 from tripkit.domain.units import Unit
-from tripkit.models import Ingredient, Meal, Member, Trip
+from tripkit.models import Ingredient, Meal, Member, Trip, create_tables
 
 
 @pytest.fixture(autouse=True)

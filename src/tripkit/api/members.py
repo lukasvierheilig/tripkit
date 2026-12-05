@@ -1,5 +1,7 @@
 """Member endpoints: listed and created under a trip, otherwise addressed by ID."""
 
+from typing import Any
+
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -9,10 +11,12 @@ from tripkit.api.schemas import MemberCreate, MemberRead, MemberUpdate
 from tripkit.api.trips import get_trip_or_404
 from tripkit.models import Member
 
+Responses = dict[int | str, dict[str, Any]]
+
 router = APIRouter(tags=["members"])
 
-NOT_FOUND = {404: {"description": "Member (or trip) not found"}}
-CONFLICT = {409: {"description": "A member with this name already exists in the trip"}}
+NOT_FOUND: Responses = {404: {"description": "Member (or trip) not found"}}
+CONFLICT: Responses = {409: {"description": "A member with this name already exists in the trip"}}
 
 
 def get_member_or_404(session: Session, member_id: int) -> Member:

@@ -1,5 +1,7 @@
 """Meal and ingredient endpoints: created under their parent, otherwise addressed by ID."""
 
+from typing import Any
+
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -15,10 +17,12 @@ from tripkit.api.schemas import (
 from tripkit.api.trips import get_trip_or_404
 from tripkit.models import Ingredient, Meal
 
+Responses = dict[int | str, dict[str, Any]]
+
 router = APIRouter()
 
-MEAL_NOT_FOUND = {404: {"description": "Meal (or trip) not found"}}
-INGREDIENT_NOT_FOUND = {404: {"description": "Ingredient not found"}}
+MEAL_NOT_FOUND: Responses = {404: {"description": "Meal (or trip) not found"}}
+INGREDIENT_NOT_FOUND: Responses = {404: {"description": "Ingredient not found"}}
 
 
 def get_meal_or_404(session: Session, meal_id: int) -> Meal:

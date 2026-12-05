@@ -2,13 +2,18 @@
 
 from datetime import date
 
-from sqlalchemy import JSON, Enum, ForeignKey, String, UniqueConstraint
+from sqlalchemy import JSON, Engine, Enum, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from tripkit.db import Base
 from tripkit.domain.units import Unit
 
 NAME_MAX_LENGTH = 200
+
+
+def _unit_values(units: type[Unit]) -> list[str]:
+    """Store units by value ("g"), not by enum member name ("G")."""
+    return [unit.value for unit in units]
 
 
 class Trip(Base):
@@ -18,8 +23,8 @@ class Trip(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(NAME_MAX_LENGTH))
-    start_date: Mapped[date | None]
-    end_date: Mapped[date | None]
+    start_date: Mapped[date | None] = mapped_column()
+    end_date: Mapped[date | None] = mapped_column()
 
     members: Mapped[list[Member]] = relationship(
         back_populates="trip",
@@ -77,15 +82,20 @@ class Ingredient(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     meal_id: Mapped[int] = mapped_column(ForeignKey("meals.id", ondelete="CASCADE"), index=True)
     name: Mapped[str] = mapped_column(String(NAME_MAX_LENGTH))
-    amount: Mapped[float]  # per person
+    amount: Mapped[float] = mapped_column()  # per person
     unit: Mapped[Unit] = mapped_column(
         Enum(
             Unit,
             native_enum=False,
             create_constraint=True,
             length=3,
-            values_callable=lambda units: [unit.value for unit in units],
+            values_callable=_unit_values,
         )
     )
 
     meal: Mapped[Meal] = relationship(back_populates="ingredients")
+
+
+def create_tables(engine: Engine) -> None:
+    """Create all tables that don't exist yet. Migrations come later if needed."""
+    Base.metadata.create_all(engine)

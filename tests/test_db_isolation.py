@@ -3,7 +3,18 @@
 from collections.abc import Iterator
 
 import pytest
-from sqlalchemy import Column, Engine, Integer, MetaData, String, Table, func, select, text
+from sqlalchemy import (
+    Column,
+    Connection,
+    Engine,
+    Integer,
+    MetaData,
+    String,
+    Table,
+    func,
+    select,
+    text,
+)
 from sqlalchemy.orm import Session
 
 metadata = MetaData()
@@ -22,8 +33,8 @@ def probe_table(db_engine: Engine) -> Iterator[None]:
     metadata.drop_all(db_engine)
 
 
-def count(session_or_connection) -> int:
-    return session_or_connection.scalar(select(func.count()).select_from(probe))
+def count(session_or_connection: Session | Connection) -> int:
+    return session_or_connection.scalar(select(func.count()).select_from(probe)) or 0
 
 
 def test_committed_data_is_visible_inside_the_test(db_session: Session) -> None:

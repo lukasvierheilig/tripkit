@@ -7,7 +7,8 @@ from tripkit import __version__, config
 from tripkit.api import meals, members, trips
 from tripkit.api.deps import SessionDep
 from tripkit.api.schemas import Health
-from tripkit.db import create_tables, make_engine, make_session_factory
+from tripkit.db import make_engine, make_session_factory
+from tripkit.models import create_tables
 
 
 def create_app(engine: Engine | None = None) -> FastAPI:
@@ -21,7 +22,7 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     @app.get("/health", tags=["health"])
     def health(session: SessionDep) -> Health:
         """Report that the API is up and the database is reachable."""
-        session.execute(text("SELECT 1"))
+        _ = session.execute(text("SELECT 1"))
         return Health(status="ok")
 
     app.include_router(trips.router)

@@ -22,8 +22,31 @@ is about _how_ we work.
   Fix anything `ruff check` can't fix automatically before moving on.
 - Ruff is configured in `pyproject.toml` (`[tool.ruff]`). Don't silence rules
   with `# noqa` unless there is a good reason, and say why in the comment.
-- `uv run ruff check . && uv run ruff format --check .` must pass before every
-  commit, together with the tests.
+
+## Type checking
+
+- Code is type-checked with **basedpyright** (`recommended` mode, configured in
+  `[tool.basedpyright]` in `pyproject.toml`; a few rules are switched off there,
+  each with its reason). Run it with `uv run basedpyright`.
+- Write fully typed code: annotate parameters and return values, give generics
+  their type arguments (`dict[str, object]`, not `dict`).
+- Don't silence diagnostics with `# pyright: ignore` or `cast()` unless there is
+  no better fix, and say why in a comment. Prefer changing the configuration
+  for a whole rule, with a reason, over scattering ignores.
+
+## Definition of done
+
+A task is only finished when **all** of these pass with **no errors and no
+warnings** — fix every warning, don't leave any for later:
+
+```sh
+uv run ruff check .
+uv run ruff format --check .
+uv run basedpyright
+uv run pytest
+```
+
+This applies before every commit and before reporting work as done.
 
 ## Testing
 

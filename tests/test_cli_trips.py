@@ -5,7 +5,8 @@ from datetime import date
 import pytest
 from typer.testing import CliRunner
 
-from tripkit.cli import app, common
+from tripkit.cli import common
+from tripkit.cli.main import app
 from tripkit.models import Trip
 
 CreateTrip = Callable[..., Trip]

@@ -2,7 +2,7 @@ from collections.abc import Callable
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import func, select
+from sqlalchemy import func, insert, select
 from sqlalchemy.orm import Session
 
 from tripkit.domain.units import Unit
@@ -14,7 +14,7 @@ CreateIngredient = Callable[..., Ingredient]
 
 
 def count(session: Session, model: type) -> int:
-    return session.scalar(select(func.count()).select_from(model))
+    return session.scalar(select(func.count()).select_from(model)) or 0
 
 
 class TestAddMeal:
@@ -62,7 +62,7 @@ class TestAddMeal:
         ids=["missing name", "blank name", "zero amount", "unknown unit", "blank ingredient"],
     )
     def test_rejects_invalid_input(
-        self, api: TestClient, create_trip: CreateTrip, payload: dict
+        self, api: TestClient, create_trip: CreateTrip, payload: dict[str, object]
     ) -> None:
         trip = create_trip()
 
@@ -179,7 +179,7 @@ class TestAddIngredient:
         ids=["missing unit", "negative amount", "unit is case-sensitive"],
     )
     def test_rejects_invalid_input(
-        self, api: TestClient, create_meal: CreateMeal, payload: dict
+        self, api: TestClient, create_meal: CreateMeal, payload: dict[str, object]
     ) -> None:
         meal = create_meal()
 
@@ -206,7 +206,7 @@ class TestUpdateIngredient:
 
     @pytest.mark.parametrize("payload", [{"name": None}, {"amount": None}, {"unit": None}])
     def test_rejects_null(
-        self, api: TestClient, create_ingredient: CreateIngredient, payload: dict
+        self, api: TestClient, create_ingredient: CreateIngredient, payload: dict[str, object]
     ) -> None:
         ingredient = create_ingredient()
 
@@ -254,5 +254,5 @@ def test_database_rejects_unknown_units(db_session: Session, create_meal: Create
 
     with pytest.raises(IntegrityError):
         db_session.execute(
-            Ingredient.__table__.insert().values(meal_id=meal.id, name="x", amount=1, unit="cups")
+            insert(Ingredient).values(meal_id=meal.id, name="x", amount=1, unit="cups")
         )

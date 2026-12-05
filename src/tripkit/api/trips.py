@@ -1,5 +1,7 @@
 """Trip endpoints."""
 
+from typing import Any
+
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -9,6 +11,8 @@ from tripkit.api.schemas import TripCreate, TripRead, TripUpdate, check_date_ord
 from tripkit.models import Trip
 
 router = APIRouter(prefix="/trips", tags=["trips"])
+
+NOT_FOUND: dict[int | str, dict[str, Any]] = {404: {"description": "Trip not found"}}
 
 
 def get_trip_or_404(session: Session, trip_id: int) -> Trip:
@@ -34,13 +38,13 @@ def create_trip(data: TripCreate, session: SessionDep) -> TripRead:
     return TripRead.model_validate(trip)
 
 
-@router.get("/{trip_id}", responses={404: {"description": "Trip not found"}})
+@router.get("/{trip_id}", responses=NOT_FOUND)
 def get_trip(trip_id: int, session: SessionDep) -> TripRead:
     """Get a single trip."""
     return TripRead.model_validate(get_trip_or_404(session, trip_id))
 
 
-@router.patch("/{trip_id}", responses={404: {"description": "Trip not found"}})
+@router.patch("/{trip_id}", responses=NOT_FOUND)
 def update_trip(trip_id: int, data: TripUpdate, session: SessionDep) -> TripRead:
     """Change a trip. Only the fields sent are updated."""
     trip = get_trip_or_404(session, trip_id)
@@ -63,7 +67,7 @@ def update_trip(trip_id: int, data: TripUpdate, session: SessionDep) -> TripRead
 @router.delete(
     "/{trip_id}",
     status_code=status.HTTP_204_NO_CONTENT,
-    responses={404: {"description": "Trip not found"}},
+    responses=NOT_FOUND,
 )
 def delete_trip(trip_id: int, session: SessionDep) -> None:
     """Delete a trip and everything that belongs to it."""

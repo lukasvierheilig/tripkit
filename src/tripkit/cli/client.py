@@ -1,6 +1,6 @@
 """Thin HTTP client for talking to the backend."""
 
-from typing import Any
+from typing import Any, cast
 
 import httpx2
 
@@ -13,6 +13,9 @@ class BackendUnavailable(Exception):
 
 class ApiError(Exception):
     """The backend answered with an error status."""
+
+    status_code: int
+    message: str
 
     def __init__(self, status_code: int, message: str) -> None:
         super().__init__(message)
@@ -50,7 +53,8 @@ def _error_message(response: httpx2.Response) -> str:
     if isinstance(detail, str):
         return detail
     if isinstance(detail, list):  # FastAPI validation errors
-        return "; ".join(_validation_message(error) for error in detail)
+        errors = cast(list[dict[str, Any]], detail)
+        return "; ".join(_validation_message(error) for error in errors)
     return f"Backend responded with HTTP {response.status_code}."
 
 
