@@ -170,8 +170,13 @@ AI-generated plans or quantities are **not** part of the MVP.
 
 - **Units.** A fixed set of units: `g`, `kg`, `ml`, `l`, `pcs`. Amounts are
   converted within weight (`g`/`kg`) and within volume (`ml`/`l`), never
-  between them. `pcs` are always rounded up to whole numbers; weights and
-  volumes are shown in a readable unit (e.g. `1.2 kg` instead of `1200 g`).
+  between them, so the same ingredient in `ml` and `pcs` stays two items.
+- **Rounding.** Amounts are always rounded **up** so there is never too
+  little: `pcs` to whole pieces, weights and volumes to whole grams and
+  millilitres. From 1000 g/ml on they are shown in `kg`/`l` (e.g. `1.2 kg`
+  instead of `1200 g`).
+- **Order.** Items are sorted alphabetically by name. A trip without members
+  (no portions) has an empty shopping list.
 - **Ingredient matching.** Ingredients are free text per meal. Entries with the
   same name (case-insensitive, extra whitespace ignored) and compatible units
   are combined into one shopping list line.
