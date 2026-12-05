@@ -31,6 +31,7 @@ those chores so the group can focus on the trip itself.
 - Being a booking platform or integrating with booking sites.
 - Multi-currency support.
 - Mobile apps.
+- Hosting or deploying the backend anywhere other than the local machine.
 - Scaling beyond a handful of people.
 
 ## 5. Users & Usage Model
@@ -98,6 +99,9 @@ Guiding principles:
 - **Domain logic is isolated.** Calculations (balances, settlements, shopping
   quantities) live in plain, well-tested Python, independent of the web framework.
 - **One step at a time.** Build one feature end-to-end before starting the next.
+- **Local only.** The backend, the SQLite database and the frontends all run on
+  the user's own machine; frontends talk to the backend over localhost.
+  Hosting the backend elsewhere is a distant maybe, not a goal for the MVP.
 
 ## 8. Technology
 
@@ -142,5 +146,6 @@ The MVP is done when this path works end-to-end through the API and the CLI.
 
 - Is headcount enough for quantities, or do participants need individual
   factors (e.g. kids, big eaters, dietary restrictions)?
-- How is the app run day-to-day — local server, always-on server?
+- How is the local backend started — manually, or automatically by the CLI/TUI
+  when needed?
 - How (and whether) do friends ever get access?
