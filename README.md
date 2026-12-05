@@ -12,3 +12,19 @@ Project workflow rules are in [AGENTS.md](AGENTS.md).
 uv sync          # install dependencies
 uv run pytest    # run the tests
 ```
+
+## Running
+
+```sh
+uv run tripkit-server   # start the backend (keep it running)
+uv run tripkit status   # in another terminal: check the CLI can reach it
+```
+
+Configuration via environment variables:
+
+| Variable          | Default                               |
+|-------------------|---------------------------------------|
+| `TRIPKIT_DB`      | `~/.local/share/tripkit/tripkit.db`   |
+| `TRIPKIT_HOST`    | `127.0.0.1`                           |
+| `TRIPKIT_PORT`    | `8000`                                |
+| `TRIPKIT_API_URL` | `http://127.0.0.1:8000`               |

@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from tripkit!")
+"""tripkit — plan and run trips with friends from the terminal."""
