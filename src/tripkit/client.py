@@ -5,6 +5,7 @@ below it return the Pydantic models from ``tripkit.api.schemas``; the TUI uses
 them, the CLI moves to them step by step.
 """
 
+import json as json_lib
 from datetime import date
 from typing import Any, cast
 
@@ -41,6 +42,10 @@ def request(method: str, path: str, json: dict[str, Any] | None = None) -> Any:
 
     Raises ``BackendUnavailable`` or ``ApiError``.
     """
+    try:
+        _ = json_lib.dumps(json, allow_nan=False)
+    except ValueError:  # e.g. a portion factor of "nan" or "inf"
+        raise ApiError(422, "numbers must be finite, e.g. 0.5 (not nan or inf).") from None
     try:
         with get_client() as client:
             response = client.request(method, path, json=json)

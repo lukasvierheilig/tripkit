@@ -145,6 +145,13 @@ class TestDelete:
     def test_unknown_trip_is_404(self, api: TestClient) -> None:
         assert api.delete("/trips/999").status_code == 404
 
+    def test_ids_are_never_reused(self, api: TestClient) -> None:
+        """A stale ID (e.g. in an open TUI) must never point to a newer trip."""
+        old = api.post("/trips", json={"name": "Old"}).json()["id"]
+        api.delete(f"/trips/{old}")
+
+        assert api.post("/trips", json={"name": "New"}).json()["id"] > old
+
 
 def test_trips_appear_in_the_openapi_docs(api: TestClient) -> None:
     paths = api.get("/openapi.json").json()["paths"]

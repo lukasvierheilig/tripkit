@@ -238,6 +238,35 @@ async def test_confirm_with_arrow_keys_and_enter(
         assert table_rows(pilot) == []
 
 
+async def test_cursor_stays_in_place_after_deleting(
+    tui: RecordingApp, create_trip: Callable[..., Trip]
+) -> None:
+    for name in ("First", "Second", "Third"):
+        create_trip(name=name)
+
+    async with tui.run_test() as pilot:
+        await pilot.press("down", "d", "y")  # delete "Second"
+        await pilot.pause()
+
+        selected = trip_list(pilot).selected_trip
+        assert selected is not None
+        assert selected.name == "Third"  # the row that moved up, not "First"
+
+
+async def test_name_column_shrinks_after_a_rename(
+    tui: RecordingApp, db_session: Session, create_trip: Callable[..., Trip]
+) -> None:
+    trip = create_trip(name="A very long name for a summer camp")
+
+    async with tui.run_test() as pilot:
+        trip.name = "Camp"
+        db_session.commit()
+        await pilot.press("r")
+
+        name_column = trip_list(pilot).table.ordered_columns[0]
+        assert name_column.content_width == len("Camp")
+
+
 async def test_delete_without_trips_does_nothing(tui: RecordingApp) -> None:
     async with tui.run_test() as pilot:
         await pilot.press("d")

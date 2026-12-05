@@ -69,3 +69,22 @@ def selected_id(table: DataTable[str]) -> int | None:
         return None
     row_key, _ = table.coordinate_to_cell_key(table.cursor_coordinate)
     return int(str(row_key.value))
+
+
+def fill_table(
+    table: DataTable[str],
+    columns: tuple[str, ...],
+    rows: dict[int, tuple[str, ...]],
+    select: int | None = None,
+) -> None:
+    """Replace the rows (ID → cells). Columns are rebuilt so their width fits the
+    new content. The cursor goes to ``select``, otherwise stays at its position."""
+    position = table.cursor_row
+    table.clear(columns=True)
+    table.add_columns(*columns)
+    for row_id, cells in rows.items():
+        table.add_row(*cells, key=str(row_id))
+    if select in rows:
+        table.move_cursor(row=table.get_row_index(str(select)))
+    elif rows:
+        table.move_cursor(row=min(position, len(rows) - 1))

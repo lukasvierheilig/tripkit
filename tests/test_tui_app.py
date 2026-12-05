@@ -3,7 +3,7 @@
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from textual.widgets import HelpPanel, Label
+from textual.widgets import Footer, HelpPanel, Label
 
 from tripkit import __version__
 from tripkit import client as api_client
@@ -76,6 +76,16 @@ async def test_backend_down_shows_a_retry_screen(
 async def test_backend_down_screen_can_quit(tui: RecordingApp) -> None:
     async with tui.run_test() as pilot:
         await pilot.click("#quit")
+        await pilot.pause()
+        assert not pilot.app.is_running
+
+
+async def test_q_quits_from_the_backend_down_screen(tui: RecordingApp) -> None:
+    async with tui.run_test() as pilot:
+        assert isinstance(pilot.app.screen, BackendUnavailableScreen)
+        assert pilot.app.screen.query_one(Footer)  # dialogs show their own keys
+
+        await pilot.press("q")
         await pilot.pause()
         assert not pilot.app.is_running
 

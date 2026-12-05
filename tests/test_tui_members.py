@@ -88,17 +88,19 @@ async def test_portion_factor_defaults_to_one(tui: RecordingApp) -> None:
         await pilot.pause()
 
         assert rows(pane.table) == [["Ben", "1", "–"]]
+        assert summary(pane) == "1 member · 1 portion in total"
 
 
 @pytest.mark.parametrize(
     ("values", "message"),
     [
         ({"name": "Anna", "portion": "half"}, "portion factor: enter a number"),
+        ({"name": "Anna", "portion": "nan"}, "numbers must be finite"),
         ({"name": "Anna", "portion": "11"}, "portion_factor: Input should be less than or equal"),
         ({"name": "anna"}, "already"),
         ({"name": ""}, "name: String should have at least 1 character"),
     ],
-    ids=["not a number", "too large", "name taken", "no name"],
+    ids=["not a number", "nan", "too large", "name taken", "no name"],
 )
 async def test_form_shows_errors(
     tui: RecordingApp,
@@ -179,6 +181,21 @@ async def test_removes_a_member_after_confirmation(
         await pilot.pause()
         assert rows(pane.table) == [["Ben", "1", "–"]]
         assert ("Removed Anna.", "information") in tui.notifications
+
+
+async def test_cursor_stays_in_place_after_removing(
+    tui: RecordingApp, trip: Trip, create_member: CreateMember
+) -> None:
+    for name in ("Anna", "Ben", "Cleo"):
+        create_member(trip=trip, name=name)
+
+    async with tui.run_test() as pilot:
+        pane = await open_members(pilot)
+        await pilot.press("down", "down", "d", "y")  # remove Cleo, the last one
+        await pilot.pause()
+
+        assert pane.selected_member is not None
+        assert pane.selected_member.name == "Ben"  # not back to Anna
 
 
 @pytest.mark.usefixtures("trip")

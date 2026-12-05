@@ -20,6 +20,15 @@ def tripkit(*args: str, input: str | None = None):
 
 
 class TestAdd:
+    @pytest.mark.parametrize("value", ["nan", "inf"])
+    def test_rejects_non_finite_portion_factor(self, create_trip: CreateTrip, value: str) -> None:
+        trip = create_trip()
+
+        result = tripkit("member", "add", "Anna", "--trip", str(trip.id), "--portion", value)
+
+        assert result.exit_code == 1
+        assert "numbers must be finite" in result.stderr
+
     def test_confirms_and_stores_all_fields(self, create_trip: CreateTrip) -> None:
         trip = create_trip()
 

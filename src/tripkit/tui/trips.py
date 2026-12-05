@@ -18,7 +18,7 @@ from textual.widgets import (
 
 from tripkit import client
 from tripkit.api.schemas import TripRead
-from tripkit.tui.base import AppHeader, BaseApp, selected_id
+from tripkit.tui.base import AppHeader, BaseApp, fill_table, selected_id
 from tripkit.tui.dialogs import ConfirmScreen, Field, FormScreen, show_backend_unavailable
 from tripkit.tui.members import MembersPane
 
@@ -62,7 +62,6 @@ class TripListScreen(Screen[None]):
 
     def on_mount(self) -> None:
         self.section.border_title = "Trips"
-        self.table.add_columns("Name", "Start", "End")
         # Neither the table nor "no trips yet" until the trips are loaded.
         self.table.display = False
         self.query_one("#empty").display = False
@@ -88,16 +87,8 @@ class TripListScreen(Screen[None]):
 
         self.trips = {trip.id: trip for trip in trips}
         table = self.table
-        table.clear()
-        for trip in trips:
-            table.add_row(
-                trip.name,
-                str(trip.start_date or "–"),
-                str(trip.end_date or "–"),
-                key=str(trip.id),
-            )
-        if select in self.trips:
-            table.move_cursor(row=table.get_row_index(str(select)))
+        rows = {t.id: (t.name, str(t.start_date or "–"), str(t.end_date or "–")) for t in trips}
+        fill_table(table, ("Name", "Start", "End"), rows, select)
         self.section.border_subtitle = f"{len(trips)} trip{'' if len(trips) == 1 else 's'}"
         table.display = bool(trips)
         self.query_one("#empty").display = not trips

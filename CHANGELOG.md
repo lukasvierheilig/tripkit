@@ -17,6 +17,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reload with `r`, help with `?`, and a retry screen when the backend isn't
   running.
 
+### Changed
+
+- IDs of deleted trips, members, meals and ingredients are never reused, so
+  a stale ID can't point to something new. This applies to databases created
+  from this version on; existing databases keep the old behavior.
+
+### Fixed
+
+- `tripkit member add/update --portion nan` (or `inf`) no longer crashes; it
+  reports that numbers must be finite.
+
 ## [0.1.0] - 2026-12-05
 
 First release: the MVP. Plan a trip from the terminal — create it, add members

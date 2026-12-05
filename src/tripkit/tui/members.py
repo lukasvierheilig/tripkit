@@ -11,7 +11,7 @@ from textual.widgets import DataTable, Label, Static
 from tripkit import client
 from tripkit.api.schemas import MemberRead
 from tripkit.domain.shopping import total_portions
-from tripkit.tui.base import BaseApp, selected_id
+from tripkit.tui.base import BaseApp, fill_table, selected_id
 from tripkit.tui.dialogs import ConfirmScreen, Field, FormScreen, show_backend_unavailable
 
 
@@ -90,7 +90,6 @@ class MembersPane(Vertical):
         yield self.table
 
     def on_mount(self) -> None:
-        self.table.add_columns("Name", "Portion", "Dietary restrictions")
         self.table.display = self.empty.display = False  # until loaded
         self.load()
 
@@ -113,17 +112,15 @@ class MembersPane(Vertical):
             return
 
         self.members = {member.id: member for member in members}
-        self.table.clear()
-        for member in members:
-            restrictions = ", ".join(member.dietary_restrictions) or "–"
-            self.table.add_row(
-                member.name, f"{member.portion_factor:g}", restrictions, key=str(member.id)
-            )
-        if select in self.members:
-            self.table.move_cursor(row=self.table.get_row_index(str(select)))
+        rows = {
+            m.id: (m.name, f"{m.portion_factor:g}", ", ".join(m.dietary_restrictions) or "–")
+            for m in members
+        }
+        fill_table(self.table, ("Name", "Portion factor", "Dietary restrictions"), rows, select)
         portions = total_portions(member.portion_factor for member in members)
         noun = "member" if len(members) == 1 else "members"
-        self.summary.update(f"{len(members)} {noun} · {portions:g} portions in total")
+        portions_noun = "portion" if portions == 1 else "portions"
+        self.summary.update(f"{len(members)} {noun} · {portions:g} {portions_noun} in total")
         self.table.display = bool(members)
         self.empty.display = not members
 

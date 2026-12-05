@@ -60,7 +60,6 @@ AppHeader {
   height: 1fr;
   padding: 1 2;
   color: $text-muted;
-  hatch: right $surface-lighten-1 70%;
 }
 
 /* --- Tables ------------------------------------------------------------------ */

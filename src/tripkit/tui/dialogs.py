@@ -9,7 +9,7 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding, BindingType
 from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
-from textual.widgets import Button, Input, Label
+from textual.widgets import Button, Footer, Input, Label
 
 from tripkit import client, config
 from tripkit.tui.base import BaseApp
@@ -63,6 +63,7 @@ class FormScreen[T](ModalScreen[T | None]):
             with Horizontal(classes="buttons"):
                 yield Button("Save", id="save", variant="primary")
                 yield Button("Cancel", id="cancel")
+        yield Footer()
 
     def value(self, field_id: str) -> str:
         return self.query_one(f"#{field_id}", Input).value.strip()
@@ -116,6 +117,7 @@ class ConfirmScreen(ModalScreen[bool]):
             with Horizontal(classes="buttons"):
                 yield Button("Yes", id="yes", variant="error")
                 yield Button("No", id="no", variant="primary")
+        yield Footer()
 
     def on_mount(self) -> None:
         self.query_one("#no", Button).focus()
@@ -134,6 +136,7 @@ class BackendUnavailableScreen(ModalScreen[None]):
 
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding("r", "retry", "Retry"),
+        Binding("q", "app.quit", "Quit"),
         *ARROW_KEYS,
     ]
 
@@ -154,6 +157,7 @@ class BackendUnavailableScreen(ModalScreen[None]):
             with Horizontal(classes="buttons"):
                 yield Button("Retry", id="retry", variant="primary")
                 yield Button("Quit", id="quit")
+        yield Footer()
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if event.button.id == "retry":

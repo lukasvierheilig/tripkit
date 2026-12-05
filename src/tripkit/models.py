@@ -20,6 +20,7 @@ class Trip(Base):
     """A single journey planned with tripkit."""
 
     __tablename__ = "trips"
+    __table_args__ = {"sqlite_autoincrement": True}
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(NAME_MAX_LENGTH))
@@ -44,7 +45,7 @@ class Member(Base):
     """A person taking part in a trip. Names are unique per trip, ignoring case."""
 
     __tablename__ = "members"
-    __table_args__ = (UniqueConstraint("trip_id", "name"),)
+    __table_args__ = (UniqueConstraint("trip_id", "name"), {"sqlite_autoincrement": True})
 
     id: Mapped[int] = mapped_column(primary_key=True)
     trip_id: Mapped[int] = mapped_column(ForeignKey("trips.id", ondelete="CASCADE"), index=True)
@@ -60,6 +61,7 @@ class Meal(Base):
     """Something the group eats during the trip; a list of ingredients."""
 
     __tablename__ = "meals"
+    __table_args__ = {"sqlite_autoincrement": True}
 
     id: Mapped[int] = mapped_column(primary_key=True)
     trip_id: Mapped[int] = mapped_column(ForeignKey("trips.id", ondelete="CASCADE"), index=True)
@@ -78,6 +80,7 @@ class Ingredient(Base):
     """One line of a meal: a name, an amount per person and a unit."""
 
     __tablename__ = "ingredients"
+    __table_args__ = {"sqlite_autoincrement": True}
 
     id: Mapped[int] = mapped_column(primary_key=True)
     meal_id: Mapped[int] = mapped_column(ForeignKey("meals.id", ondelete="CASCADE"), index=True)
