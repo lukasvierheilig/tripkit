@@ -12,7 +12,7 @@ those chores so the group can focus on the trip itself.
 
 ## 2. Motivation
 
-- **Personal tool first.** Built for my own trips; possibly shared with friends later.
+- **Personal tool first.** Built for my own trips and run locally.
 - **Learning project.** A playground for Python API design, terminal UIs and
   clean application architecture — the journey matters as much as the result.
 - **Terminal-first.** I enjoy working in the terminal, so the primary frontends
@@ -40,8 +40,8 @@ those chores so the group can focus on the trip itself.
 simply people added to a trip by name — they don't interact with the app
 themselves.
 
-**Possible later model:** friends access trips themselves via a web frontend.
-This is explicitly out of scope until the core is working.
+**Friend access:** not planned. tripkit is a local-only tool. Letting friends
+access trips themselves would only be revisited if the backend is ever hosted.
 
 ## 6. Feature Areas
 
@@ -151,8 +151,9 @@ The MVP is done when this path works end-to-end through the API and the CLI.
 3. **TUI** — a first interactive view of trips.
 4. **Shared payments** — end-to-end through API, CLI and TUI.
 5. **AI-assisted food planning** — let AI suggest meals and quantities.
-6. **Going online** — web frontend, sharing with friends.
+6. **Maybe: going online** — only if the backend is ever hosted; friend access
+   would be revisited then.
 
 ## 10. Open Questions
 
-- How (and whether) do friends ever get access?
+_None at the moment._
