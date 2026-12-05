@@ -74,6 +74,8 @@ Not planned, just captured:
 - Trip itinerary / schedule.
 - Carpooling / travel arrangements.
 - Reusable templates (recipes, packing lists) across trips.
+- Shared ingredient catalog instead of free-text ingredient names.
+- Per-meal attendance (who eats which meal) and meals scheduled by day/time.
 
 ## 7. Architecture Overview
 
@@ -141,6 +143,18 @@ sum of the participants' portion factors. In the MVP, dietary restrictions are
 only recorded and shown alongside the meal plan and shopping list; they do not
 change amounts or suggest substitutions. Smarter handling of restrictions and
 AI-generated plans or quantities are **not** part of the MVP.
+
+#### Shopping list rules
+
+- **Units.** A fixed set of units: `g`, `kg`, `ml`, `l`, `pcs`. Amounts are
+  converted within weight (`g`/`kg`) and within volume (`ml`/`l`), never
+  between them. `pcs` are always rounded up to whole numbers; weights and
+  volumes are shown in a readable unit (e.g. `1.2 kg` instead of `1200 g`).
+- **Ingredient matching.** Ingredients are free text per meal. Entries with the
+  same name (case-insensitive, extra whitespace ignored) and compatible units
+  are combined into one shopping list line.
+- **Meal attendance.** Every participant eats every meal. Meals are a simple
+  list on the trip, not tied to days or times.
 
 The MVP is done when this path works end-to-end through the API and the CLI.
 
