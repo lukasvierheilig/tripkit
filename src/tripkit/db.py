@@ -1,7 +1,10 @@
 """Database setup: SQLAlchemy engine, session factory and declarative base."""
 
-from sqlalchemy import Engine, create_engine
+import sqlite3
+
+from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.pool import ConnectionPoolEntry
 
 
 class Base(DeclarativeBase):
@@ -9,7 +12,7 @@ class Base(DeclarativeBase):
 
 
 def make_engine(url: str) -> Engine:
-    return create_engine(
+    engine = create_engine(
         url,
         connect_args={
             # The API serves requests from multiple threads.
@@ -20,6 +23,21 @@ def make_engine(url: str) -> Engine:
             "autocommit": False,
         },
     )
+    event.listen(engine, "connect", _enable_foreign_keys)
+    return engine
+
+
+def _enable_foreign_keys(
+    dbapi_connection: sqlite3.Connection, _record: ConnectionPoolEntry
+) -> None:
+    """SQLite ignores foreign keys (and ON DELETE CASCADE) unless enabled per connection.
+
+    The pragma has no effect inside a transaction, and with ``autocommit=False``
+    one is always open — so switch to autocommit just for this statement.
+    """
+    dbapi_connection.autocommit = True
+    dbapi_connection.execute("PRAGMA foreign_keys = ON")
+    dbapi_connection.autocommit = False
 
 
 def make_session_factory(engine: Engine) -> sessionmaker:

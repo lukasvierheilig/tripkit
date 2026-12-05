@@ -3,7 +3,7 @@
 from collections.abc import Iterator
 
 import pytest
-from sqlalchemy import Column, Engine, Integer, MetaData, String, Table, func, select
+from sqlalchemy import Column, Engine, Integer, MetaData, String, Table, func, select, text
 from sqlalchemy.orm import Session
 
 metadata = MetaData()
@@ -57,3 +57,7 @@ def test_each_test_starts_with_an_empty_database(db_session: Session, run: int) 
     assert count(db_session) == 0
     db_session.execute(probe.insert().values(name=f"run {run}"))
     db_session.commit()
+
+
+def test_foreign_keys_are_enforced(db_session: Session) -> None:
+    assert db_session.scalar(text("PRAGMA foreign_keys")) == 1
