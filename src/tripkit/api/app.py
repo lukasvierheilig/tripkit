@@ -1,23 +1,13 @@
 """FastAPI application factory."""
 
-from collections.abc import Iterator
-from typing import Annotated
-
-from fastapi import Depends, FastAPI, Request
+from fastapi import FastAPI
 from sqlalchemy import Engine, text
-from sqlalchemy.orm import Session
 
 from tripkit import config
+from tripkit.api import trips
+from tripkit.api.deps import SessionDep
+from tripkit.api.schemas import Health
 from tripkit.db import create_tables, make_engine, make_session_factory
-
-
-def get_session(request: Request) -> Iterator[Session]:
-    """Provide a database session for the duration of one request."""
-    with request.app.state.session_factory() as session:
-        yield session
-
-
-SessionDep = Annotated[Session, Depends(get_session)]
 
 
 def create_app(engine: Engine | None = None) -> FastAPI:
@@ -25,13 +15,14 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     engine = engine or make_engine(config.database_url())
     create_tables(engine)
 
-    app = FastAPI(title="tripkit")
+    app = FastAPI(title="tripkit", summary="Plan and run trips with friends.")
     app.state.session_factory = make_session_factory(engine)
 
-    @app.get("/health")
-    def health(session: SessionDep) -> dict[str, str]:
+    @app.get("/health", tags=["health"])
+    def health(session: SessionDep) -> Health:
         """Report that the API is up and the database is reachable."""
         session.execute(text("SELECT 1"))
-        return {"status": "ok"}
+        return Health(status="ok")
 
+    app.include_router(trips.router)
     return app

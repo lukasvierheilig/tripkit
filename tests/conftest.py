@@ -10,7 +10,8 @@ Fixture chain::
     db_engine (session) → db_connection → db_session → app → api / backend
 """
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -20,9 +21,10 @@ from sqlalchemy import Connection, Engine
 from sqlalchemy.orm import Session
 
 from tripkit.api import create_app
-from tripkit.api.app import get_session
+from tripkit.api.deps import get_session
 from tripkit.cli import client as cli_client
 from tripkit.db import create_tables, make_engine
+from tripkit.models import Trip
 
 
 @pytest.fixture(autouse=True)
@@ -88,3 +90,19 @@ def backend(app: FastAPI, monkeypatch: pytest.MonkeyPatch) -> FastAPI:
     """Route CLI requests to the in-process API instead of a real server."""
     monkeypatch.setattr(cli_client, "get_client", lambda: TestClient(app))
     return app
+
+
+# --- Factory fixtures: create explicit test data with sensible defaults ------
+
+
+@pytest.fixture
+def create_trip(db_session: Session) -> Callable[..., Trip]:
+    def create_trip(
+        name: str = "Test trip", start_date: date | None = None, end_date: date | None = None
+    ) -> Trip:
+        trip = Trip(name=name, start_date=start_date, end_date=end_date)
+        db_session.add(trip)
+        db_session.commit()
+        return trip
+
+    return create_trip

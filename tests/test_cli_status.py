@@ -29,3 +29,10 @@ def test_help_is_available_with_short_flag() -> None:
 
     assert result.exit_code == 0
     assert "status" in result.stdout
+
+
+def test_trip_commands_fail_helpfully_when_backend_is_down() -> None:
+    result = runner.invoke(app, ["trip", "list"])  # conftest points the CLI at a closed port
+
+    assert result.exit_code == 1
+    assert "can't reach the tripkit backend" in result.stderr

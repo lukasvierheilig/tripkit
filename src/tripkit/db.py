@@ -28,4 +28,6 @@ def make_session_factory(engine: Engine) -> sessionmaker:
 
 def create_tables(engine: Engine) -> None:
     """Create all tables that don't exist yet. Migrations come later if needed."""
+    import tripkit.models  # noqa: F401  (registers the models on Base.metadata)
+
     Base.metadata.create_all(engine)

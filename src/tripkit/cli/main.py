@@ -2,12 +2,14 @@
 
 import typer
 
-from tripkit.cli import client
+from tripkit.cli import trips
+from tripkit.cli.common import call, console
 
 app = typer.Typer(
     no_args_is_help=True,
     context_settings={"help_option_names": ["-h", "--help"]},
 )
+app.add_typer(trips.app, name="trip")
 
 
 @app.callback()
@@ -21,18 +23,5 @@ def status() -> None:
 
     Example: tripkit status
     """
-    try:
-        response = client.get("/health")
-    except client.BackendUnavailable as exc:
-        typer.echo(
-            f"Error: can't reach the tripkit backend at {exc}.\n"
-            "Start it with `tripkit-server`, or set TRIPKIT_API_URL if it runs elsewhere.",
-            err=True,
-        )
-        raise typer.Exit(code=1) from None
-
-    if response.is_success:
-        typer.echo("Backend is up.")
-    else:
-        typer.echo(f"Error: backend responded with HTTP {response.status_code}.", err=True)
-        raise typer.Exit(code=1)
+    call("GET", "/health")
+    console().print("Backend is up.")
