@@ -152,11 +152,20 @@ Test patterns follow "Pytest Design Patterns" (Miloslav Pojman, EuroPython
   [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)), in the same
   commit as the change.
 - Planned milestones: **0.1.0** = MVP complete (roadmap steps 1–2).
-- Release steps:
-  1. `uv version --bump stable` (e.g. `0.1.0.dev0` → `0.1.0`).
-  2. In `CHANGELOG.md`, rename `[Unreleased]` to `[0.1.0] - YYYY-MM-DD` and
-     start a new empty `[Unreleased]` section.
-  3. Commit `chore(release): v0.1.0` and create an annotated tag:
-     `git tag -a v0.1.0 -m "tripkit 0.1.0"`.
-  4. Start the next cycle: `uv version 0.2.0.dev0`, commit
-     `chore: start 0.2.0 development`.
+- Release steps (example: releasing 0.2.0 after 0.1.0):
+  1. `uv version --bump stable` (e.g. `0.2.0.dev0` → `0.2.0`).
+  2. In `CHANGELOG.md`, rename `[Unreleased]` to `[0.2.0] - YYYY-MM-DD`, start
+     a new empty `[Unreleased]` section, and update the links at the bottom:
+
+     ```markdown
+     [Unreleased]: https://github.com/lukasvierheilig/tripkit/compare/v0.2.0...HEAD
+     [0.2.0]: https://github.com/lukasvierheilig/tripkit/compare/v0.1.0...v0.2.0
+     ```
+
+  3. Commit `chore(release): v0.2.0` and create an annotated tag:
+     `git tag -a v0.2.0 -m "tripkit 0.2.0"`.
+  4. Start the next cycle: `uv version 0.3.0.dev0`, commit
+     `chore: start 0.3.0 development`.
+  5. Push `main` and the tag: `git push origin main v0.2.0`.
+  6. On GitHub: Releases → Draft a new release → choose the tag, title
+     `v0.2.0` → "Generate release notes" → Publish.
