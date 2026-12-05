@@ -122,7 +122,6 @@ async def test_creates_a_trip(
 
     async with tui.run_test() as pilot:
         await pilot.press("n")
-        await pilot.press(*"Summer")  # typed into the focused name field
         await fill_form(pilot, "Summer camp", "2027-07-01", "2027-07-14")
         await pilot.press("enter")
         await pilot.pause()
