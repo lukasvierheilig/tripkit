@@ -198,10 +198,13 @@ The MVP is done when this path works end-to-end through the API and the CLI.
    1. Meals and their ingredients: CRUD in the API and the CLI.
    2. Shopping list calculation as plain, tested domain logic.
    3. Shopping list endpoint and CLI command.
-3. **TUI** — a first interactive view of trips.
-4. **Shared payments** — end-to-end through API, CLI and TUI.
-5. **AI-assisted food planning** — let AI suggest meals and quantities.
-6. **Maybe: going online** — only if the backend is ever hosted; friend access
+   4. Release **v0.1.0**.
+3. **Documentation** — MkDocs site built from `docs/`: user guide for the CLI,
+   the existing design, glossary and API pages, and the changelog.
+4. **TUI** — a first interactive view of trips.
+5. **Shared payments** — end-to-end through API, CLI and TUI.
+6. **AI-assisted food planning** — let AI suggest meals and quantities.
+7. **Maybe: going online** — only if the backend is ever hosted; friend access
    would be revisited then.
 
 ## 10. Open Questions
