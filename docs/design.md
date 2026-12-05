@@ -189,8 +189,15 @@ The MVP is done when this path works end-to-end through the API and the CLI.
 
 ### 9.2 Steps
 
-1. **Foundation** — project setup, trips and members via the API.
-2. **Food planning (completes MVP)** — meals, shopping list, generated amounts.
+1. **Foundation** — trips and members end-to-end through API and CLI.
+   1. Project skeleton: uv project, FastAPI app, SQLAlchemy + SQLite, Typer
+      CLI, pytest — wired together with a trivial health check.
+   2. Trips: CRUD in the API and the CLI.
+   3. Members: CRUD in the API and the CLI.
+2. **Food planning (completes MVP)** — meals and shopping list end-to-end.
+   1. Meals and their ingredients: CRUD in the API and the CLI.
+   2. Shopping list calculation as plain, tested domain logic.
+   3. Shopping list endpoint and CLI command.
 3. **TUI** — a first interactive view of trips.
 4. **Shared payments** — end-to-end through API, CLI and TUI.
 5. **AI-assisted food planning** — let AI suggest meals and quantities.
