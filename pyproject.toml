@@ -1,0 +1,32 @@
+[project]
+name = "tripkit"
+version = "0.1.0"
+description = "Plan and run trips with friends from the terminal."
+readme = "README.md"
+authors = [
+    { name = "Lukas Vierheilig", email = "33054587+lukasvierheilig@users.noreply.github.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.165.1",
+    "httpx>=0.29.0",
+    "sqlalchemy>=2.1.10",
+    "typer>=0.29.3",
+    "uvicorn>=0.55.0",
+]
+
+[project.scripts]
+tripkit = "tripkit:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers"]
