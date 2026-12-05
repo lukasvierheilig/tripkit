@@ -61,6 +61,10 @@ async def test_backend_down_shows_a_retry_screen(
         screen = pilot.app.screen
         assert isinstance(screen, BackendUnavailableScreen)
         assert screen.url == "http://127.0.0.1:9"
+        trips = pilot.app.screen_stack[-2]
+        assert isinstance(trips, TripListScreen)
+        assert not trips.table.display  # nothing claims "no trips yet"
+        assert not trips.query_one("#empty").display
 
         await pilot.press("r")  # still down: the screen comes back
         await pilot.pause()

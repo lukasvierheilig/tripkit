@@ -81,6 +81,7 @@ async def test_lists_trips_with_dates(tui: RecordingApp, create_trip: Callable[.
             ["Ski weekend", "–", "–"],
         ]
         assert not trip_list(pilot).query_one("#empty", Static).display
+        assert trip_list(pilot).section.border_subtitle == "2 trips"
 
 
 async def test_reload_shows_changes_made_elsewhere_and_keeps_the_cursor(
@@ -225,6 +226,7 @@ async def test_deletes_a_trip_after_confirmation(
         await pilot.pause()
 
         assert table_rows(pilot) == [["Keep", "–", "–"]]
+        assert trip_list(pilot).section.border_subtitle == "1 trip"
         assert ("Deleted trip “Delete me”.", "information") in tui.notifications
     assert [trip.name for trip in db_session.query(Trip)] == ["Keep"]
 
@@ -310,7 +312,8 @@ async def test_opens_a_trip_and_goes_back(
         await pilot.pause()
         screen = pilot.app.screen
         assert isinstance(screen, TripScreen)
-        assert screen.sub_title == "Summer camp · 2027-07-01 – 2027-07-14"
+        assert screen.section.border_title == "Summer camp"
+        assert screen.section.border_subtitle == "2027-07-01 – 2027-07-14"
 
         await pilot.press("escape")
         await pilot.pause()
@@ -328,7 +331,10 @@ async def test_trip_view_reload_shows_changes_made_elsewhere(
         db_session.commit()
         await pilot.press("r")
 
-        assert pilot.app.screen.sub_title == "Summer camp 2027 · no dates"
+        screen = pilot.app.screen
+        assert isinstance(screen, TripScreen)
+        assert screen.section.border_title == "Summer camp 2027"
+        assert screen.section.border_subtitle == "no dates"
 
         await pilot.press("escape")
         await pilot.pause()

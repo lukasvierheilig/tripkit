@@ -8,28 +8,43 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding, BindingType
 from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
-from textual.widgets import Button, Label, Markdown
+from textual.widgets import Button, Label, Static
 
 from tripkit import config
 from tripkit.tui.base import BaseApp
 
-HELP_TEXT = """\
-# tripkit — keys
+HELP_KEYS: list[tuple[str, list[tuple[str, str]]]] = [
+    (
+        "Trip list",
+        [
+            ("↑ ↓", "Move the cursor"),
+            ("Enter", "Open the trip"),
+            ("n", "New trip"),
+            ("d", "Delete the trip (asks first)"),
+        ],
+    ),
+    ("Trip view", [("Escape", "Back to the trip list")]),
+    (
+        "Everywhere",
+        [
+            ("r", "Reload from the backend"),
+            ("Escape", "Close a dialog"),
+            ("?", "This help"),
+            ("q", "Quit"),
+        ],
+    ),
+]
 
-| Key | Where | Action |
-| --- | --- | --- |
-| `↑` `↓` | lists | Move the cursor |
-| `Enter` | trip list | Open the trip |
-| `n` | trip list | New trip |
-| `d` | trip list | Delete the trip (asks first) |
-| `r` | everywhere | Reload from the backend |
-| `Escape` | everywhere | Back / cancel |
-| `?` | everywhere | This help |
-| `q` | everywhere | Quit |
 
-Changes you make here are shown right away. Changes made elsewhere, e.g. with
-the `tripkit` CLI, appear after pressing `r`.
-"""
+def help_text() -> str:
+    """The help as content markup: sections with a line per key."""
+    lines: list[str] = []
+    for section, keys in HELP_KEYS:
+        lines.append(f"[b $text-primary]{section}[/]")
+        lines.extend(f"  [b $text-accent]{key:<8}[/]{action}" for key, action in keys)
+        lines.append("")
+    lines.append("[dim]Changes made with the CLI appear after pressing r.[/]")
+    return "\n".join(lines)
 
 
 class HelpScreen(ModalScreen[None]):
@@ -43,8 +58,9 @@ class HelpScreen(ModalScreen[None]):
 
     @override
     def compose(self) -> ComposeResult:
-        with Vertical(classes="dialog"):
-            yield Markdown(HELP_TEXT)
+        with Vertical(classes="modal-body") as body:
+            body.border_title = "Help"
+            yield Static(help_text())
 
     def action_close(self) -> None:
         self.dismiss()
@@ -60,14 +76,16 @@ class ConfirmScreen(ModalScreen[bool]):
         Binding("n,escape", "answer(False)", "No"),
     ]
 
-    def __init__(self, question: str) -> None:
+    def __init__(self, heading: str, question: str) -> None:
         super().__init__()
+        self.heading: str = heading
         self.question: str = question
 
     @override
     def compose(self) -> ComposeResult:
-        with Vertical(classes="dialog"):
-            yield Label(self.question)
+        with Vertical(classes="modal-body") as body:
+            body.border_title = self.heading
+            yield Label(self.question, classes="text")
             with Horizontal(classes="buttons"):
                 yield Button("Yes", id="yes", variant="error")
                 yield Button("No", id="no", variant="primary")
@@ -97,10 +115,13 @@ class BackendUnavailableScreen(ModalScreen[None]):
 
     @override
     def compose(self) -> ComposeResult:
-        with Vertical(classes="dialog"):
-            yield Label(f"Can't reach the tripkit backend at {self.url}.", id="message")
+        with Vertical(classes="modal-body -error") as body:
+            body.border_title = "Backend unavailable"
+            yield Label(f"Can't reach the tripkit backend at {self.url}.", classes="text")
             yield Label(
-                "Start it with `tripkit-server`, or set TRIPKIT_API_URL if it runs elsewhere."
+                "Start it with [b]tripkit-server[/], or set [b]TRIPKIT_API_URL[/] if it runs "
+                "elsewhere.",
+                classes="text muted",
             )
             with Horizontal(classes="buttons"):
                 yield Button("Retry", id="retry", variant="primary")

@@ -1,0 +1,192 @@
+/* Stylesheet of the tripkit TUI. The look follows Posting (https://posting.sh):
+   compact header, bordered sections with right-aligned titles that light up
+   when focused, borderless one-line inputs and buttons, dimmed modals. */
+
+* {
+  scrollbar-color: $primary 10%;
+  scrollbar-color-hover: $primary 80%;
+  scrollbar-color-active: $primary;
+  scrollbar-background: $surface-darken-1;
+  scrollbar-background-hover: $surface-darken-1;
+  scrollbar-background-active: $surface-darken-1;
+  scrollbar-size-vertical: 1;
+
+  &:focus {
+    scrollbar-color: $primary 50%;
+  }
+}
+
+Screen {
+  background: $background;
+}
+
+Footer {
+  padding-left: 2;
+}
+
+/* --- Header and body --------------------------------------------------------- */
+
+AppHeader {
+  color: $text-primary;
+  padding: 1 3;
+  height: auto;
+
+  & > #app-backend {
+    dock: right;
+    color: $text-muted;
+  }
+}
+
+.body {
+  padding: 0 2;
+}
+
+.section {
+  height: 1fr;
+  border: round $accent 40%;
+  border-title-color: $text-accent 50%;
+  border-title-align: right;
+  border-subtitle-color: $text-muted;
+  border-subtitle-align: left;
+
+  &:focus-within {
+    border: round $accent 100%;
+    border-title-color: $foreground;
+    border-title-style: b;
+  }
+}
+
+.empty {
+  height: 1fr;
+  padding: 1 2;
+  color: $text-muted;
+  hatch: right $surface-lighten-1 70%;
+}
+
+/* --- Tables ------------------------------------------------------------------ */
+
+DataTable {
+  height: 1fr;
+  padding: 0 1;
+  background: transparent;
+
+  &:focus {
+    padding: 0;
+    border-left: inner $accent;
+  }
+
+  & > .datatable--header {
+    color: $text-success;
+    background: $surface;
+  }
+
+  &:blur > .datatable--cursor {
+    background: transparent;
+  }
+}
+
+/* --- Tabs -------------------------------------------------------------------- */
+
+TabbedContent {
+  height: 1fr;
+}
+
+TabPane {
+  padding: 0;
+}
+
+/* --- Forms ------------------------------------------------------------------- */
+
+Input {
+  height: 1;
+  padding: 0 1;
+  border: none;
+  margin-bottom: 1;
+
+  &:focus {
+    padding-left: 0;
+    border-left: outer $surface-lighten-1;
+  }
+}
+
+.field-label {
+  color: $text-muted;
+}
+
+.text {
+  width: 1fr;
+  height: auto;
+}
+
+.muted {
+  color: $text-muted;
+  margin-top: 1;
+}
+
+.form-error {
+  color: $text-error;
+}
+
+Button {
+  height: 1;
+  min-width: 8;
+  padding: 0 1;
+  border: none;
+  margin-left: 1;
+  background: $surface;
+
+  &:focus {
+    text-style: b;
+    background: $block-cursor-background;
+    color: $block-cursor-foreground;
+  }
+
+  &.-primary {
+    background: $accent-muted;
+    color: $text-accent;
+  }
+
+  &.-error {
+    background: $error-muted;
+    color: $text-error;
+  }
+
+  &.-primary:focus, &.-error:focus {
+    background: $block-cursor-background;
+    color: $block-cursor-foreground;
+  }
+}
+
+.buttons {
+  height: auto;
+  margin-top: 1;
+  align-horizontal: right;
+}
+
+/* --- Modals ------------------------------------------------------------------ */
+
+ModalScreen {
+  align: center middle;
+  background: black 30%;
+}
+
+.modal-body {
+  width: 60;
+  height: auto;
+  max-height: 80%;
+  padding: 1 2;
+  background: $background;
+  border: wide $background-lighten-2;
+  border-title-color: $text;
+  border-title-background: $background;
+  border-title-style: bold;
+
+  &.-error {
+    border: wide $error 60%;
+    border-title-color: $text-error;
+  }
+}
+
+HelpScreen .modal-body {
+  width: 56;
+}

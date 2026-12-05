@@ -12,7 +12,6 @@ from textual.widgets import (
     Button,
     DataTable,
     Footer,
-    Header,
     Input,
     Label,
     Static,
@@ -24,6 +23,7 @@ from tripkit import client
 from tripkit.api.schemas import TripRead
 from tripkit.tui.base import BaseApp
 from tripkit.tui.dialogs import ConfirmScreen, show_backend_unavailable
+from tripkit.tui.widgets import AppHeader
 
 
 def format_dates(trip: TripRead) -> str:
@@ -52,18 +52,23 @@ class TripListScreen(Screen[None]):
     def __init__(self) -> None:
         super().__init__()
         self.trips: dict[int, TripRead] = {}
-        self.table: DataTable[str] = DataTable(id="trips", cursor_type="row", zebra_stripes=True)
+        self.table: DataTable[str] = DataTable(id="trips", cursor_type="row")
+        self.section: Vertical = Vertical(id="trips-section", classes="section")
 
     @override
     def compose(self) -> ComposeResult:
-        yield Header()
-        yield Static("No trips yet. Press n to create one.", id="empty", classes="empty")
-        yield self.table
+        yield AppHeader()
+        with Vertical(classes="body"), self.section:
+            yield Static("No trips yet. Press n to create one.", id="empty", classes="empty")
+            yield self.table
         yield Footer()
 
     def on_mount(self) -> None:
-        self.sub_title = "Trips"
+        self.section.border_title = "Trips"
         self.table.add_columns("Name", "Start", "End")
+        # Neither the table nor "no trips yet" until the trips are loaded.
+        self.table.display = False
+        self.query_one("#empty").display = False
         self.reload()
 
     @property
@@ -99,6 +104,7 @@ class TripListScreen(Screen[None]):
             )
         if select in self.trips:
             table.move_cursor(row=table.get_row_index(str(select)))
+        self.section.border_subtitle = f"{len(trips)} trip{'' if len(trips) == 1 else 's'}"
         table.display = bool(trips)
         self.query_one("#empty").display = not trips
         table.focus()
@@ -124,7 +130,7 @@ class TripListScreen(Screen[None]):
                 self.delete(trip)
 
         question = f"Delete trip “{trip.name}” with all its members and meals?"
-        self.app.push_screen(ConfirmScreen(question), confirmed)
+        self.app.push_screen(ConfirmScreen("Delete trip", question), confirmed)
 
     def delete(self, trip: TripRead) -> None:
         try:
@@ -158,12 +164,15 @@ class TripFormScreen(ModalScreen[TripRead | None]):
 
     @override
     def compose(self) -> ComposeResult:
-        with Vertical(classes="dialog"):
-            yield Label("New trip")
-            yield Input(placeholder="Name", id="name")
-            yield Input(placeholder="Start date, YYYY-MM-DD (optional)", id="start-date")
-            yield Input(placeholder="End date, YYYY-MM-DD (optional)", id="end-date")
-            yield Label("", id="error", classes="error")
+        with Vertical(classes="modal-body") as body:
+            body.border_title = "New trip"
+            yield Label("Name", classes="field-label")
+            yield Input(placeholder="e.g. Summer camp 2027", id="name")
+            yield Label("Start date", classes="field-label")
+            yield Input(placeholder="YYYY-MM-DD (optional)", id="start-date")
+            yield Label("End date", classes="field-label")
+            yield Input(placeholder="YYYY-MM-DD (optional)", id="end-date")
+            yield Label("", id="error", classes="text form-error")
             with Horizontal(classes="buttons"):
                 yield Button("Save", id="save", variant="primary")
                 yield Button("Cancel", id="cancel")
@@ -226,11 +235,12 @@ class TripScreen(Screen[None]):
     def __init__(self, trip: TripRead) -> None:
         super().__init__()
         self.trip: TripRead = trip
+        self.section: Vertical = Vertical(id="trip-section", classes="section")
 
     @override
     def compose(self) -> ComposeResult:
-        yield Header()
-        with TabbedContent():
+        yield AppHeader()
+        with Vertical(classes="body"), self.section, TabbedContent():
             with TabPane("Members", id="members"):
                 yield Static("Members will be shown here.", classes="empty")
             with TabPane("Meals", id="meals"):
@@ -243,7 +253,8 @@ class TripScreen(Screen[None]):
         self.show_trip()
 
     def show_trip(self) -> None:
-        self.sub_title = f"{self.trip.name} · {format_dates(self.trip)}"
+        self.section.border_title = self.trip.name
+        self.section.border_subtitle = format_dates(self.trip)
 
     def action_reload(self) -> None:
         try:
