@@ -51,6 +51,19 @@ This applies before every commit and before reporting work as done. pytest
 treats warnings as errors (`filterwarnings = ["error"]`), and
 `basedpyright --warnings` fails on warnings too.
 
+## Pre-commit hooks
+
+- `.pre-commit-config.yaml` mirrors CI locally: the same checks, with the same
+  locked tool versions (`uv run --locked …`), run on **every commit on every
+  branch**. A commit that would fail CI is stopped before it is created.
+- Set up once per clone: `uv run pre-commit install`.
+- Run all hooks manually: `uv run pre-commit run --all-files`.
+- The ruff hooks fix what they can; if they change files, the commit is
+  stopped — review the changes, `git add` them and commit again.
+- Never bypass the hooks (`git commit --no-verify`). Fix the problem instead.
+- When a check is added to or changed in CI, change the pre-commit hooks in
+  the same commit (and vice versa), so both always run the same checks.
+
 ## Continuous integration
 
 - GitHub Actions (`.github/workflows/ci.yml`) runs exactly the checks above on

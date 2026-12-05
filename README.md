@@ -11,10 +11,12 @@ Project workflow rules are in [AGENTS.md](AGENTS.md).
 ## Development
 
 ```sh
-uv sync          # install dependencies
-uv run pytest    # run the tests
+uv sync                              # install dependencies
+uv run pre-commit install            # run the CI checks on every commit (once per clone)
+uv run pre-commit run --all-files    # run all checks now, exactly like CI
+uv run pytest                        # run the tests
 uv run ruff check --fix . && uv run ruff format .   # lint and format
-uv run basedpyright   # type check
+uv run basedpyright --warnings       # type check
 ```
 
 ## Running

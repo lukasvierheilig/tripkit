@@ -1,0 +1,58 @@
+# Local mirror of .github/workflows/ci.yml: the same checks, in the same order,
+# with the same tool versions (everything runs through `uv run --locked`, so
+# ruff, basedpyright and pytest come from uv.lock, exactly as in CI).
+#
+# Set up once after cloning:  uv run pre-commit install
+# Run everything manually:    uv run pre-commit run --all-files
+#
+# Like CI, every hook checks the whole project, not only the staged files.
+# The ruff hooks apply fixes; if they change anything, the commit is stopped
+# so the changes can be reviewed and staged.
+
+default_install_hook_types: [pre-commit]
+default_stages: [pre-commit]
+
+repos:
+  - repo: local
+    hooks:
+      - id: uv-lock
+        name: uv.lock is up to date
+        entry: uv lock --check
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: ruff-check
+        name: ruff check (lint)
+        entry: uv run --locked ruff check --fix .
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --locked ruff format .
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: basedpyright
+        name: basedpyright (type check)
+        entry: uv run --locked basedpyright --warnings
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: pytest
+        name: pytest
+        entry: uv run --locked pytest -q
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: build
+        name: uv build
+        entry: uv build -q
+        language: system
+        pass_filenames: false
+        always_run: true
