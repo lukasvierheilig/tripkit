@@ -104,11 +104,9 @@ Guiding principles:
 - **Frontends are thin.** No business logic in the CLI/TUI.
 - **Domain logic is isolated.** Calculations (balances, settlements, shopping
   quantities) live in plain, well-tested Python, independent of the web framework.
-- **Same features in every frontend.** What tripkit can do is described once,
-  as acceptance scenarios in domain language, and every scenario runs against
-  every frontend (CLI and TUI) through a small driver per frontend. Features a
-  frontend doesn't offer yet are marked as planned for a release; from that
-  release on, they fail the tests.
+- **Same features in every frontend.** A user-facing feature is done when the
+  API, the CLI and the TUI offer it, each with tests — unless this document
+  says why a frontend doesn't.
 - **One step at a time.** Build one feature end-to-end before starting the next.
 - **Local only.** The backend, the SQLite database and the frontends all run on
   the user's own machine; frontends talk to the backend over localhost.
@@ -237,16 +235,12 @@ The MVP is done when this path works end-to-end through the API and the CLI.
    1. TUI skeleton: `tripkit tui`, trip list (create, delete), help, reload,
       backend-unavailable screen. Starts the shared, typed API client
       (`tripkit/client.py`) with the calls the TUI needs. ✅
-   2. Acceptance tests: every feature as a scenario that runs against the CLI
-      and the TUI; features the TUI doesn't offer yet are marked as planned
-      for v0.2.0. ✅
-   3. Trip view: edit the trip (name, dates); members tab with editing and
+   2. Trip view: edit the trip (name, dates); members tab with editing and
       total portions.
-   4. Meals tab: meals and their ingredients with editing.
-   5. Shopping list tab, updated after every change.
-   6. CLI moved onto the typed client (no behavior change), with a test that
-      every API endpoint has a function in the client; user guide; release
-      **v0.2.0**.
+   3. Meals tab: meals and their ingredients with editing.
+   4. Shopping list tab, updated after every change.
+   5. CLI moved onto the typed client (no behavior change); user guide;
+      release **v0.2.0**.
 5. **Shared payments** — end-to-end through API, CLI and TUI.
 6. **AI-assisted food planning** — let AI suggest meals and quantities.
 7. **Maybe: going online** — only if the backend is ever hosted; friend access
@@ -276,7 +270,7 @@ logic).
 **Behavior**
 
 - **Full editing:** everything the CLI can do for a trip, the TUI can do too,
-  including editing the trip itself. The acceptance scenarios check this.
+  including editing the trip itself (see the checklist below).
   Deleting asks for confirmation.
 - **Refresh:** after its own changes the TUI reloads the affected data
   (including the shopping list) automatically. Changes made elsewhere, e.g.
@@ -292,7 +286,19 @@ logic).
   typed data instead of raw JSON.
 - Tested with Textual's test driver (`App.run_test()`, simulated key
   presses) against the in-process backend, like the CLI tests. The coverage
-  threshold applies. The acceptance scenarios run against the TUI too.
+  threshold applies.
+
+**Checklist for v0.2.0** — what the CLI can do, in the TUI:
+
+- [x] List, create, open and delete trips (step 4.1)
+- [ ] Edit a trip: name, dates, clear dates (step 4.2)
+- [ ] Members: list with total portions, add, edit, remove (step 4.2)
+- [ ] Meals: list, add, rename, remove (step 4.3)
+- [ ] Ingredients: add, edit, remove (step 4.3)
+- [ ] Shopping list with the dietary restrictions overview (step 4.4)
+
+Only in the CLI, on purpose: `--json` output (for scripts) and `tripkit
+status` (the TUI shows a retry screen instead).
 
 **Not in the TUI MVP:** live updates from other clients (polling), mouse-only
 workflows beyond Textual's defaults, themes or configuration, editing several

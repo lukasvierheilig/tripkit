@@ -30,8 +30,7 @@ src/tripkit/
   models.py   SQLAlchemy models
   api/        FastAPI backend (one router per resource)
   cli/        Typer command line (one module per command group)
-tests/        pytest: domain, API, CLI and TUI tests; acceptance/ runs
-              every scenario against every frontend
+tests/        pytest: domain, API, CLI and TUI tests
 docs/         this documentation
 ```
 
