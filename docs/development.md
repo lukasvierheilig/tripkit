@@ -16,7 +16,7 @@ uv run pre-commit install    # run the CI checks on every commit
 | `uv run tripkit-server` | Start the backend from the source tree |
 | `uv run tripkit …` | Run the command line from the source tree |
 | `uv run pre-commit run --all-files` | Run every check, exactly like CI |
-| `uv run pytest` | Tests with coverage (at least 97 %), in parallel; `-n0` runs them one at a time |
+| `uv run pytest` | Tests with coverage (at least 98 %), in parallel; `-n0` runs them one at a time |
 | `uv run coverage html` | Browsable coverage report in `htmlcov/` |
 | `uv run basedpyright --warnings` | Type check |
 | `uv run ruff check --fix . && uv run ruff format .` | Lint and format |

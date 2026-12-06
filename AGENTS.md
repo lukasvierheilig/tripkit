@@ -48,8 +48,8 @@ uv run pytest
 uv run zensical build --strict --clean
 ```
 
-A **user-facing feature** is only done when the API, the CLI and the TUI offer
-it, each with tests — or the design doc says why a frontend doesn't.
+A **user-facing feature** is only done when it is a [user story](docs/user-stories.md)
+and every frontend marked ✅ for it has a story test (see Testing).
 
 This applies before every commit and before reporting work as done. pytest
 treats warnings as errors (`filterwarnings = ["error"]`), and
@@ -94,11 +94,26 @@ treats warnings as errors (`filterwarnings = ["error"]`), and
 - Tests live in `tests/`.
 - **Coverage** (branch coverage of `src/tripkit`) is measured on every test run
   and must not fall below `fail_under` in `[tool.coverage.report]` in
-  `pyproject.toml` (currently 97 %). New code comes with tests that cover it.
+  `pyproject.toml` (currently 98 %). New code comes with tests that cover it.
   Never lower the threshold; raise it whenever coverage goes up, with 100 % as
   the goal. CI shows the coverage table in the run's job summary.
   `uv run coverage html` creates a browsable report in `htmlcov/`. Use
   `pytest --no-cov -n0` when debugging.
+
+### Story tests
+
+[User stories](docs/user-stories.md) describe the complete feature set. For
+each story and each frontend marked ✅ in its status table there is a story
+test in `tests/stories/`, named `test_us<NN>_<frontend>_<what>`, e.g.
+`test_us06_cli_adds_a_member`. It walks through the story like a user would
+and checks the acceptance criteria; edge cases stay in the regular tests.
+
+- Web story tests start at `/` and only follow links and submit forms found on
+  the page — never a typed-in URL — so broken navigation fails them.
+- New feature: write the story (and its row in the table) first, then the
+  story test, then the code. Mark ✅ when the test passes.
+- `tests/stories/test_story_coverage.py` fails if a ✅ has no story test, or a
+  story test exists for a story or frontend that isn't marked ✅.
 
 Test patterns follow "Pytest Design Patterns" (Miloslav Pojman, EuroPython
 2024, [slides](https://pojman.cz/2024/pytest/)):
@@ -175,8 +190,8 @@ Test patterns follow "Pytest Design Patterns" (Miloslav Pojman, EuroPython
   commit as the change.
 - Planned milestones: **0.1.0** = MVP complete (roadmap steps 1–2).
 - Release steps (example: releasing 0.2.0 after 0.1.0):
-  1. Check that every feature planned for the release is in every frontend
-     (e.g. the checklist in the design doc's TUI MVP section), then
+  1. Check the status table in `docs/user-stories.md`: nothing may still be
+     🕓 for a step this release completes. Then
      `uv version --bump stable` (e.g. `0.2.0.dev0` → `0.2.0`).
   2. In `CHANGELOG.md`, rename `[Unreleased]` to `[0.2.0] - YYYY-MM-DD`, start
      a new empty `[Unreleased]` section, and update the links at the bottom:
