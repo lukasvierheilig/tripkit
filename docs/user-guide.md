@@ -106,7 +106,11 @@ Every command explains itself with `-h`, including examples:
 tripkit member update -h
 ```
 
-## Terminal UI (preview)
+## Terminal UI (deprecated)
+
+!!! warning "Deprecated"
+    The terminal UI is no longer developed and will be removed in 0.3.0; a web
+    UI replaces it. The command line stays.
 
 `tripkit tui` opens a full-screen interface. It needs the backend too. So far
 it covers trips, members and meals; the shopping list follows in the next

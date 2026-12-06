@@ -17,6 +17,7 @@ nav = [
   { "Home" = "index.md" },
   { "User guide" = "user-guide.md" },
   { "Reference" = [
+    { "User stories" = "user-stories.md" },
     { "Glossary" = "glossary.md" },
     { "API" = "api.md" },
     { "Changelog" = "changelog.md" },

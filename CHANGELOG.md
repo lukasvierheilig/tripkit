@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- User stories in the documentation: the complete feature set, with a status
+  per frontend.
 - Documentation site built with Zensical: home page, user guide, glossary, API
   overview, changelog, design and development notes. Preview it with
   `uv run zensical serve`.
@@ -16,6 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   delete trips; add, edit and remove members and see the total portions;
   plan meals and their ingredients; switch tabs with `1`–`3`; reload with
   `r`, help with `?`, and a retry screen when the backend isn't running.
+
+### Deprecated
+
+- The terminal UI (`tripkit tui`) is no longer developed and will be removed
+  in 0.3.0, when a web UI replaces it.
 
 ### Changed
 

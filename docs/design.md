@@ -82,37 +82,44 @@ Not planned, just captured:
 ## 7. Architecture Overview
 
 ```
-  ┌───────┐   ┌───────┐   ┌──────────────┐
-  │  CLI  │   │  TUI  │   │ Web (later)  │
-  └───┬───┘   └───┬───┘   └──────┬───────┘
-      └───────────┼──────────────┘
-                  │  HTTP
-           ┌──────┴──────┐
-           │   Backend   │  FastAPI
-           │    (API)    │
-           └──────┬──────┘
+  ┌───────┐                ┌─────────┐
+  │  CLI  │                │ Browser │
+  └───┬───┘                └────┬────┘
+      │  HTTP (JSON API)        │  HTTP (HTML pages)
+      │                         │
+  ┌───┴─────────────────────────┴───┐
+  │ Backend (FastAPI)               │
+  │   JSON API  ◄──── web UI        │
+  └───────────────┬─────────────────┘
                   │
            ┌──────┴──────┐
            │   Storage   │  SQLite
            └─────────────┘
 ```
 
+The web UI's pages are rendered by the backend. They call the API's endpoint
+functions directly (in the same process), so the rules live in one place. The
+TUI is deprecated (see [9.2](#92-steps)).
+
 Guiding principles:
 
-- **API-first.** The backend API is the single source of truth. All frontends —
-  CLI, TUI and later web — are clients of the API.
-- **Frontends are thin.** No business logic in the CLI/TUI.
+- **API-first.** The backend API is the single source of truth. The CLI is a
+  client of the API over HTTP; the web UI, rendered by the backend, calls the
+  same endpoint functions in-process.
+- **Frontends are thin.** No business logic in the CLI or the web UI's pages.
 - **Domain logic is isolated.** Calculations (balances, settlements, shopping
   quantities) live in plain, well-tested Python, independent of the web framework.
-- **Same features in every frontend.** A user-facing feature is done when the
-  API, the CLI and the TUI offer it, each with tests — unless this document
-  says why a frontend doesn't.
+- **User stories define the features.** The complete feature set is written
+  down as [user stories](user-stories.md). A story is done in a frontend when
+  its story test walks through it like a user would; the status table there
+  says which frontend offers which story, and why not where it doesn't.
 - **One step at a time.** Build one feature end-to-end before starting the next.
 - **Local only.** The backend, the SQLite database and the frontends all run on
   the user's own machine; frontends talk to the backend over localhost.
   Hosting the backend elsewhere is a distant maybe, not a goal for the MVP.
 - **Backend runs independently.** The backend is started manually as its own
-  process. The CLI and TUI only connect to it; they never start or manage it.
+  process and also serves the web UI. The CLI only connects to it; it never
+  starts or manages it.
 
 ### CLI design
 
@@ -142,10 +149,10 @@ this means, among other things:
 | Project & dependency management | uv  |
 | Backend   | FastAPI                 |
 | CLI       | Typer                   |
-| TUI       | Textual                 |
+| TUI       | Textual (deprecated)    |
 | Storage   | SQLite via SQLAlchemy   |
 | Docs      | Zensical (see below)    |
-| Web       | _later_                 |
+| Web       | Jinja2 templates + HTMX, served by FastAPI |
 
 ### Documentation
 
@@ -231,22 +238,39 @@ The MVP is done when this path works end-to-end through the API and the CLI.
    4. Release **v0.1.0**.
 3. **Documentation** — documentation site built from `docs/`: user guide for
    the CLI, the existing design, glossary and API pages, and the changelog.
-4. **TUI (completes v0.2.0)** — see [9.3 TUI MVP](#93-tui-mvp).
+4. **TUI** — see [9.3 TUI MVP](#93-tui-mvp). Stopped after 4.3: navigating a
+   trip in the terminal stayed fiddly, so the TUI is deprecated in favor of a
+   web UI and removed in 0.3.0.
    1. TUI skeleton: `tripkit tui`, trip list (create, delete), help, reload,
       backend-unavailable screen. Starts the shared, typed API client
       (`tripkit/client.py`) with the calls the TUI needs. ✅
    2. Trip view: edit the trip (name, dates); members tab with editing and
       total portions. ✅
    3. Meals tab: meals and their ingredients with editing. ✅
-   4. Shopping list tab, updated after every change.
-   5. CLI moved onto the typed client (no behavior change); user guide;
-      release **v0.2.0**.
-5. **Shared payments** — end-to-end through API, CLI and TUI.
-6. **AI-assisted food planning** — let AI suggest meals and quantities.
-7. **Maybe: going online** — only if the backend is ever hosted; friend access
+   4. ~~Shopping list tab~~ — dropped.
+5. **Robust CLI (completes v0.2.0)**
+   1. [User stories](user-stories.md) and a story test per story for the CLI. ✅
+   2. CLI moved onto the typed client (no behavior change).
+   3. Friendlier error messages from the API: plain wording, no IDs the user
+      never sees, no raw validation texts.
+   4. Edge cases checked systematically (e.g. odd numbers, long names).
+   5. TUI marked deprecated; release **v0.2.0**.
+6. **Web UI (completes v0.3.0)** — see [9.4 Web UI MVP](#94-web-ui-mvp).
+   1. Skeleton: pages served at `http://127.0.0.1:8000/`, layout and styles,
+      trip list with create and delete.
+   2. Trip page: edit the trip, members; navigation between the trip's parts.
+   3. Meals and ingredients.
+   4. Shopping list.
+   5. User guide; remove the TUI; release **v0.3.0**.
+7. **Shared payments** — end-to-end through API, CLI and web UI.
+8. **AI-assisted food planning** — let AI suggest meals and quantities.
+9. **Maybe: going online** — only if the backend is ever hosted; friend access
    would be revisited then.
 
 ### 9.3 TUI MVP
+
+**Status: deprecated.** Built up to step 4.3, then replaced by the web UI
+(9.4); removed in 0.3.0. Kept below for reference.
 
 The CLI is good for single commands; the TUI's value is seeing a whole trip
 at a glance and watching the shopping list change while planning. It is built
@@ -303,6 +327,47 @@ status` (the TUI shows a retry screen instead).
 **Not in the TUI MVP:** live updates from other clients (polling), mouse-only
 workflows beyond Textual's defaults, themes or configuration, editing several
 trips side by side.
+
+### 9.4 Web UI MVP
+
+The web UI replaces the TUI as the friendly way to plan a trip: everything
+the [user stories](user-stories.md) mark for the web, in the browser.
+
+**Pages**
+
+1. **Trips** (`/`): all trips with their dates; create one; delete one after
+   confirmation.
+2. **Trip** (`/trips/{id}`): name and dates (editable), with sections — or
+   sub-pages — for members, meals (with their ingredients) and the shopping
+   list with the dietary restrictions overview. Every part links back to the
+   trip list and to the other parts.
+
+**Behavior**
+
+- **Works without JavaScript.** Every action is a normal link or form, and
+  every page has its own URL, so the back button, reloading and bookmarks
+  work. HTMX only makes it smoother (e.g. adding a member without reloading
+  the page).
+- **Validation comes from the API's rules:** the same schemas, with errors
+  shown next to the form fields; input is kept.
+- **Deleting asks first.**
+- **Local only, no external resources:** HTMX and the stylesheet are part of
+  the package; no CDN.
+
+**Technical**
+
+- Jinja2 templates and a small stylesheet; HTMX as a single vendored file.
+- The page routes live in `tripkit/web/` and call the API's endpoint
+  functions directly, with the same database session; they contain no rules
+  of their own.
+- **Story tests** for every web story (`tests/stories/`): they start at `/`
+  and only follow links and submit forms that are on the page, like a user
+  would — no URLs typed in. That's what checks the navigation (US-19). They
+  use FastAPI's `TestClient` and a small helper to find links and forms in
+  the HTML; no browser needed, so they stay fast.
+
+**Not in the web UI MVP:** accounts, hosting, offline/PWA, mobile-specific
+layouts beyond a responsive page, live updates from other clients.
 
 ## 10. Open Questions
 
