@@ -50,12 +50,14 @@ def status() -> None:
     console().print("Backend is up.")
 
 
-@app.command()
+@app.command(deprecated=True)
 def tui() -> None:
     """Open the interactive terminal UI (needs a running backend).
 
-    Example: tripkit tui
+    The terminal UI is no longer developed and will be removed in tripkit 0.3.0;
+    a web UI replaces it.
     """
+    typer.echo("It will be removed in tripkit 0.3.0; a web UI replaces it.", err=True)
     # Imported here so that other commands don't pay for loading Textual.
     from tripkit.tui.app import run
 

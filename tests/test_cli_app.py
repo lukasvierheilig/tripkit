@@ -59,3 +59,12 @@ def test_tui_command_starts_the_tui(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert result.exit_code == 0
     assert started == [True]
+    assert "deprecated" in result.stderr
+    assert "removed in tripkit 0.3.0" in result.stderr
+
+
+def test_help_marks_the_tui_as_deprecated() -> None:
+    result = runner.invoke(app, ["--help"])
+
+    tui_line = next(line for line in result.stdout.splitlines() if " tui " in line)
+    assert "(deprecated)" in tui_line

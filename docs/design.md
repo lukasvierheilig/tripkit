@@ -254,7 +254,7 @@ The MVP is done when this path works end-to-end through the API and the CLI.
    3. Friendlier error messages from the API: plain wording, no IDs the user
       never sees, no raw validation texts. ✅
    4. Edge cases checked systematically (e.g. odd numbers, long names). ✅
-   5. TUI marked deprecated; release **v0.2.0**.
+   5. TUI marked deprecated (in `tripkit tui` too) ✅; release **v0.2.0**.
 6. **Web UI (completes v0.3.0)** — see [9.4 Web UI MVP](#94-web-ui-mvp).
    1. Skeleton: pages served at `http://127.0.0.1:8000/`, layout and styles,
       trip list with create and delete.
