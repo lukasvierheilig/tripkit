@@ -6,7 +6,7 @@ tripkit needs [uv](https://docs.astral.sh/uv/). Install the latest release as a
 tool:
 
 ```sh
-uv tool install git+https://github.com/lukasvierheilig/tripkit@v0.1.0
+uv tool install git+https://github.com/lukasvierheilig/tripkit@v0.2.0
 ```
 
 This provides two commands: `tripkit-server` (the backend) and `tripkit` (the

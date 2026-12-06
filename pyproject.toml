@@ -1,6 +1,6 @@
 [project]
 name = "tripkit"
-version = "0.2.0.dev0"
+version = "0.2.0"
 description = "Plan and run trips with friends from the terminal."
 readme = "README.md"
 authors = [
