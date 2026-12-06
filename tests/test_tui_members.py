@@ -241,7 +241,7 @@ async def test_backend_errors_while_loading(
     async with tui.run_test() as pilot:
         backend_answers(monkeypatch, 500)
         await open_members(pilot)
-        assert tui.notifications == [("Something broke.", "error")]
+        assert set(tui.notifications) == {("Something broke.", "error")}
 
         await pilot.press("escape")
         backend_down(monkeypatch)

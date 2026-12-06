@@ -188,8 +188,12 @@ ModalScreen {
 
 /* --- Trip view ---------------------------------------------------------------- */
 
-#members-pane {
+#members-pane, #meals-pane {
   height: 1fr;
+}
+
+#meals-pane .column {
+  width: 1fr;
 }
 
 .summary {

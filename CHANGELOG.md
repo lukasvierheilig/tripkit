@@ -14,8 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `uv run zensical serve`.
 - Terminal UI, started with `tripkit tui` (preview): list, create, edit and
   delete trips; add, edit and remove members and see the total portions;
-  reload with `r`, help with `?`, and a retry screen when the backend isn't
-  running.
+  plan meals and their ingredients; switch tabs with `1`–`3`; reload with
+  `r`, help with `?`, and a retry screen when the backend isn't running.
 
 ### Changed
 

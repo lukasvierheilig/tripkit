@@ -237,7 +237,7 @@ The MVP is done when this path works end-to-end through the API and the CLI.
       (`tripkit/client.py`) with the calls the TUI needs. ✅
    2. Trip view: edit the trip (name, dates); members tab with editing and
       total portions. ✅
-   3. Meals tab: meals and their ingredients with editing.
+   3. Meals tab: meals and their ingredients with editing. ✅
    4. Shopping list tab, updated after every change.
    5. CLI moved onto the typed client (no behavior change); user guide;
       release **v0.2.0**.
@@ -293,8 +293,8 @@ logic).
 - [x] List, create, open and delete trips (step 4.1)
 - [x] Edit a trip: name, dates, clear dates (step 4.2)
 - [x] Members: list with total portions, add, edit, remove (step 4.2)
-- [ ] Meals: list, add, rename, remove (step 4.3)
-- [ ] Ingredients: add, edit, remove (step 4.3)
+- [x] Meals: list, add, rename, remove (step 4.3)
+- [x] Ingredients: add, edit, remove (step 4.3)
 - [ ] Shopping list with the dietary restrictions overview (step 4.4)
 
 Only in the CLI, on purpose: `--json` output (for scripts) and `tripkit

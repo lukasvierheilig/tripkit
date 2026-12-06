@@ -20,6 +20,7 @@ from tripkit import client
 from tripkit.api.schemas import TripRead
 from tripkit.tui.base import AppHeader, BaseApp, fill_table, selected_id
 from tripkit.tui.dialogs import ConfirmScreen, Field, FormScreen, show_backend_unavailable
+from tripkit.tui.meals import MealsPane
 from tripkit.tui.members import MembersPane
 
 
@@ -186,23 +187,28 @@ class TripScreen(Screen[None]):
         Binding("escape", "back", "Back"),
         Binding("e", "edit", "Edit trip"),
         Binding("r", "reload", "Reload"),
+        Binding("1", "show_tab('members-tab')", "Members", show=False),
+        Binding("2", "show_tab('meals-tab')", "Meals", show=False),
+        Binding("3", "show_tab('shopping-list-tab')", "Shopping list", show=False),
     ]
 
     def __init__(self, trip: TripRead) -> None:
         super().__init__()
         self.trip: TripRead = trip
         self.section: Vertical = Vertical(id="trip-section", classes="section")
+        self.tabs: TabbedContent = TabbedContent()
         self.members: MembersPane = MembersPane(trip.id)
+        self.meals: MealsPane = MealsPane(trip.id)
 
     @override
     def compose(self) -> ComposeResult:
         yield AppHeader()
-        with Vertical(classes="body"), self.section, TabbedContent():
-            with TabPane("Members", id="members-tab"):
+        with Vertical(classes="body"), self.section, self.tabs:
+            with TabPane("1 Members", id="members-tab"):
                 yield self.members
-            with TabPane("Meals", id="meals"):
-                yield Static("Meals will be shown here.", classes="empty")
-            with TabPane("Shopping list", id="shopping-list"):
+            with TabPane("2 Meals", id="meals-tab"):
+                yield self.meals
+            with TabPane("3 Shopping list", id="shopping-list-tab"):
                 yield Static("The shopping list will be shown here.", classes="empty")
         yield Footer()
 
@@ -229,6 +235,16 @@ class TripScreen(Screen[None]):
             return
         self.show_trip()
         self.members.load()
+        self.meals.load()
+
+    def action_show_tab(self, tab_id: str) -> None:
+        self.tabs.active = tab_id
+
+    def on_tabbed_content_tab_activated(self, event: TabbedContent.TabActivated) -> None:
+        """Focus the list of the new tab, so its keys work right away."""
+        tables = {"members-tab": self.members.table, "meals-tab": self.meals.meal_table}
+        if table := tables.get(str(event.pane.id)):
+            table.focus()
 
     def action_edit(self) -> None:
         def saved(trip: TripRead | None) -> None:

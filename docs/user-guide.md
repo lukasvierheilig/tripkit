@@ -109,8 +109,8 @@ tripkit member update -h
 ## Terminal UI (preview)
 
 `tripkit tui` opens a full-screen interface. It needs the backend too. So far
-it covers trips and their members; meals and the shopping list follow in the
-next versions.
+it covers trips, members and meals; the shopping list follows in the next
+version.
 
 The start screen lists the trips:
 
@@ -121,17 +121,31 @@ The start screen lists the trips:
 | `n` | Create a trip |
 | `d` | Delete the trip (asks first) |
 
-An open trip shows its members, with the total portions above the list:
+An open trip has three tabs; switch with `1`, `2` and `3`. In every tab, `e`
+edits the trip (name and dates; empty a date to remove it) and `Escape` goes
+back to the trip list.
+
+**1 Members**, with the total portions above the list:
 
 | Key | Action |
 |---|---|
-| `e` | Edit the trip: name and dates (empty a date to remove it) |
 | `n` | Add a member |
 | `Enter` | Edit the member |
 | `d` | Remove the member (asks first) |
-| `Escape` | Back to the trip list |
 
 Dietary restrictions are entered comma-separated, e.g. `vegetarian, gluten-free`.
+
+**2 Meals**: the meals on the left, the selected meal's ingredients on the
+right. `Tab` switches between the two lists; the keys act on the list that
+has the focus:
+
+| Key | Meals list | Ingredients list |
+|---|---|---|
+| `n` | Add a meal | Add an ingredient to the selected meal |
+| `Enter` | Rename the meal | Edit the ingredient |
+| `d` | Remove the meal and its ingredients (asks first) | Remove the ingredient (asks first) |
+
+Ingredient amounts are per person, in `g`, `kg`, `ml`, `l` or `pcs`.
 
 Everywhere: `r` reloads (e.g. after changes made with the command line), `?`
 shows the keys of the current screen, `Escape` closes a dialog, `q` quits.

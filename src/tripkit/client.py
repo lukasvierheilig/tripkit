@@ -13,7 +13,7 @@ import httpx2
 from pydantic import TypeAdapter
 
 from tripkit import config
-from tripkit.api.schemas import MemberRead, TripRead
+from tripkit.api.schemas import IngredientRead, MealRead, MemberRead, TripRead
 
 
 class BackendUnavailable(Exception):
@@ -151,3 +151,39 @@ def update_member(
 
 def delete_member(member_id: int) -> None:
     request("DELETE", f"/members/{member_id}")
+
+
+_meal_list = TypeAdapter(list[MealRead])
+
+
+def list_meals(trip_id: int) -> list[MealRead]:
+    """The meals of a trip, each with its ingredients."""
+    return _meal_list.validate_python(request("GET", f"/trips/{trip_id}/meals"))
+
+
+def create_meal(trip_id: int, name: str) -> MealRead:
+    return MealRead.model_validate(request("POST", f"/trips/{trip_id}/meals", json={"name": name}))
+
+
+def rename_meal(meal_id: int, name: str) -> MealRead:
+    return MealRead.model_validate(request("PATCH", f"/meals/{meal_id}", json={"name": name}))
+
+
+def delete_meal(meal_id: int) -> None:
+    request("DELETE", f"/meals/{meal_id}")
+
+
+def create_ingredient(meal_id: int, name: str, amount: float, unit: str) -> IngredientRead:
+    payload = {"name": name, "amount": amount, "unit": unit}
+    path = f"/meals/{meal_id}/ingredients"
+    return IngredientRead.model_validate(request("POST", path, json=payload))
+
+
+def update_ingredient(ingredient_id: int, name: str, amount: float, unit: str) -> IngredientRead:
+    payload = {"name": name, "amount": amount, "unit": unit}
+    path = f"/ingredients/{ingredient_id}"
+    return IngredientRead.model_validate(request("PATCH", path, json=payload))
+
+
+def delete_ingredient(ingredient_id: int) -> None:
+    request("DELETE", f"/ingredients/{ingredient_id}")
