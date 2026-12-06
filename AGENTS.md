@@ -83,6 +83,9 @@ treats warnings as errors (`filterwarnings = ["error"]`), and
 - **Everything is tested with pytest.** Every change to behavior comes with
   tests; no feature is done without them.
 - Run the full suite with `uv run pytest`. It must pass before every commit.
+  Tests run in parallel on all cores (pytest-xdist, `-n auto` in
+  `pyproject.toml`), so tests must not depend on each other or on shared
+  state; `pytest -n0` runs them one at a time, e.g. to debug a failure.
 - Test at the right level:
   - domain logic (e.g. shopping list calculation): plain unit tests,
   - API: FastAPI's `TestClient`,
@@ -95,7 +98,7 @@ treats warnings as errors (`filterwarnings = ["error"]`), and
   Never lower the threshold; raise it whenever coverage goes up, with 100 % as
   the goal. CI shows the coverage table in the run's job summary.
   `uv run coverage html` creates a browsable report in `htmlcov/`. Use
-  `pytest --no-cov` when debugging.
+  `pytest --no-cov -n0` when debugging.
 
 Test patterns follow "Pytest Design Patterns" (Miloslav Pojman, EuroPython
 2024, [slides](https://pojman.cz/2024/pytest/)):

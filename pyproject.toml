@@ -32,13 +32,22 @@ dev = [
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
+    "pytest-xdist>=3.8.0",
     "ruff>=0.17.6",
     "zensical>=0.1.5",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = ["--strict-markers", "--cov", "--cov-report=term-missing:skip-covered"]
+# -n auto: run tests in parallel on all cores (pytest-xdist); `pytest -n0` runs
+# them one at a time, e.g. for debugging.
+addopts = [
+    "--strict-markers",
+    "--cov",
+    "--cov-report=term-missing:skip-covered",
+    "-n",
+    "auto",
+]
 filterwarnings = ["error"]  # warnings fail the test run (definition of done)
 
 [tool.coverage.run]
