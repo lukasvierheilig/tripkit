@@ -1,4 +1,6 @@
 import pytest
+import typer.main
+from typer.core import TyperGroup
 from typer.testing import CliRunner
 
 import tripkit
@@ -64,7 +66,8 @@ def test_tui_command_starts_the_tui(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_help_marks_the_tui_as_deprecated() -> None:
-    result = runner.invoke(app, ["--help"])
-
-    tui_line = next(line for line in result.stdout.splitlines() if " tui " in line)
-    assert "(deprecated)" in tui_line
+    # Checks the command, not the help layout: in CI (GITHUB_ACTIONS), Rich colors
+    # the help, so the text has escape codes between the words.
+    command = typer.main.get_command(app)
+    assert isinstance(command, TyperGroup)
+    assert command.commands["tui"].deprecated
