@@ -9,19 +9,31 @@ from tripkit.api.errors import label
 from tripkit.domain.units import Unit
 from tripkit.models import NAME_MAX_LENGTH
 
+PORTION_FACTOR_MIN = 0.01
 PORTION_FACTOR_MAX = 10.0
 RESTRICTION_MAX_LENGTH = 50
+AMOUNT_MIN = 0.001
+AMOUNT_MAX = 100_000
+# Names and labels are shown in lists and tables: no line breaks, tabs or other
+# control characters.
+PRINTABLE = r"^[^\x00-\x1f\x7f]*$"
 
 Name = Annotated[
     str,
-    StringConstraints(strip_whitespace=True, min_length=1, max_length=NAME_MAX_LENGTH),
+    StringConstraints(
+        strip_whitespace=True, min_length=1, max_length=NAME_MAX_LENGTH, pattern=PRINTABLE
+    ),
 ]
 
 
 Restriction = Annotated[
     str,
     StringConstraints(
-        strip_whitespace=True, to_lower=True, min_length=1, max_length=RESTRICTION_MAX_LENGTH
+        strip_whitespace=True,
+        to_lower=True,
+        min_length=1,
+        max_length=RESTRICTION_MAX_LENGTH,
+        pattern=PRINTABLE,
     ),
 ]
 
@@ -79,7 +91,7 @@ class TripRead(BaseModel):
 PortionFactor = Annotated[
     float,
     Field(
-        gt=0,
+        ge=PORTION_FACTOR_MIN,
         le=PORTION_FACTOR_MAX,
         description="How much the member eats relative to an average adult.",
         examples=[1.0, 0.5, 1.5],
@@ -143,7 +155,12 @@ def _reject_nulls(model: BaseModel, *fields: str) -> None:
 
 Amount = Annotated[
     float,
-    Field(gt=0, description="Amount per person (portion factor 1.0).", examples=[125, 0.5]),
+    Field(
+        ge=AMOUNT_MIN,
+        le=AMOUNT_MAX,
+        description="Amount per person (portion factor 1.0).",
+        examples=[125, 0.5],
+    ),
 ]
 UnitField = Annotated[Unit, Field(description="Unit of the amount.", examples=["g"])]
 

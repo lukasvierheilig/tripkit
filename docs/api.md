@@ -24,10 +24,10 @@ and added one at a time with `POST /meals/{meal_id}/ingredients`.
 
 ```text
 Trip        id, name, start_date?, end_date?
-Member      id, trip_id, name (unique per trip, ignoring case), portion_factor = 1.0 (> 0, ≤ 10),
+Member      id, trip_id, name (unique per trip, ignoring case), portion_factor = 1.0 (0.01–10),
             dietary_restrictions: list[str] = [] (stored lowercase, no duplicates)
 Meal        id, trip_id, name, ingredients: list[Ingredient] (oldest first)
-Ingredient  id, meal_id, name, amount (> 0, per person), unit: g | kg | ml | l | pcs
+Ingredient  id, meal_id, name, amount (0.001–100000, per person), unit: g | kg | ml | l | pcs
 ```
 
 Shopping list response:
@@ -51,8 +51,8 @@ Shopping list response:
   `422`; name already taken → `409`.
 - **Error messages** are plain sentences a frontend can show as they are. For
   invalid input (`422`), `detail` is a list with one entry per problem:
-  `{"loc": ["body", "portion_factor"], "type": "greater_than", "msg": "Portion
-  factor must be greater than 0."}` — `loc` and `type` for programs, `msg` for
+  `{"loc": ["body", "portion_factor"], "type": "greater_than_equal", "msg": "Portion
+  factor must be at least 0.01."}` — `loc` and `type` for programs, `msg` for
   people. Other errors have a single message in `detail`.
 - **Cascading deletes:** deleting a trip deletes its members, meals and
   ingredients; deleting a meal deletes its ingredients.

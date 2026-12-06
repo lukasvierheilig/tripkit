@@ -5,7 +5,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy.orm import Session
 
-from tripkit.api.deps import SessionDep
+from tripkit.api.deps import SessionDep, find
 from tripkit.api.schemas import (
     IngredientCreate,
     IngredientRead,
@@ -26,14 +26,14 @@ INGREDIENT_NOT_FOUND: Responses = {404: {"description": "Ingredient not found"}}
 
 
 def get_meal_or_404(session: Session, meal_id: int) -> Meal:
-    meal = session.get(Meal, meal_id)
+    meal = find(session, Meal, meal_id)
     if meal is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=f"Meal {meal_id} not found.")
     return meal
 
 
 def get_ingredient_or_404(session: Session, ingredient_id: int) -> Ingredient:
-    ingredient = session.get(Ingredient, ingredient_id)
+    ingredient = find(session, Ingredient, ingredient_id)
     if ingredient is None:
         raise HTTPException(
             status.HTTP_404_NOT_FOUND, detail=f"Ingredient {ingredient_id} not found."

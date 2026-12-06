@@ -26,11 +26,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Limits that keep amounts meaningful: a portion factor is between 0.01 and
+  10 (before: anything above 0), an amount per person between 0.001 and
+  100,000 (before: anything above 0).
+
 - IDs of deleted trips, members, meals and ingredients are never reused, so
   a stale ID can't point to something new. This applies to databases created
   from this version on; existing databases keep the old behavior.
 
 ### Fixed
+
+- Names and dietary restrictions can't contain line breaks, tabs or other
+  control characters, which broke the tables.
+- The command line prints names exactly as typed; text in square brackets
+  (e.g. `[bold]`) was taken as formatting.
+- Very large IDs give "not found" instead of a server error.
+- Numbers are written out in full: no `1e+07`, and large amounts are no
+  longer rounded (e.g. `1234.567 kg`, not `1234.57 kg`).
 
 - Error messages for invalid input are plain sentences, e.g. "Portion factor
   must be greater than 0." instead of "portion_factor: Input should be greater

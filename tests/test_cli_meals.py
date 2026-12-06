@@ -161,7 +161,7 @@ class TestIngredientAdd:
         result = tripkit("ingredient", "add", "salt", "0", "g", "-m", str(meal.id))
 
         assert result.exit_code == 1
-        assert "Amount must be greater than 0." in result.stderr
+        assert "Amount must be at least 0.001." in result.stderr
 
     def test_unknown_meal(self) -> None:
         result = tripkit("ingredient", "add", "salt", "1", "g", "--meal", "999")

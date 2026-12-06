@@ -6,7 +6,15 @@ import typer
 from rich.table import Table
 
 from tripkit import client
-from tripkit.cli.common import JsonOption, call, console, format_amount, print_json
+from tripkit.cli.common import (
+    JsonOption,
+    call,
+    console,
+    format_amount,
+    heading,
+    number,
+    print_json,
+)
 
 
 def shopping_list(
@@ -28,8 +36,10 @@ def shopping_list(
     name = call(client.get_trip, trip).name
     portions = data.total_portions
     out.print(
-        f"[bold]Shopping list for {name}[/bold]  "
-        f"(trip {trip}, {portions:g} portion{'' if portions == 1 else 's'})",
+        heading(
+            f"Shopping list for {name}",
+            f"  (trip {trip}, {number(portions)} portion{'' if portions == 1 else 's'})",
+        ),
         highlight=False,
     )
 

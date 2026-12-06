@@ -61,6 +61,8 @@ def message(error: Mapping[str, Any]) -> str:
             text = f"can be at most {ctx['le']:g}"
         case "float_parsing" | "float_type" | "int_parsing" | "int_type" | "finite_number":
             text = "must be a number"
+        case "string_pattern_mismatch":  # the only pattern: no control characters
+            text = "can't contain line breaks, tabs or other control characters"
         case "enum":
             text = f"must be one of {str(ctx['expected']).replace("'", '')}"
         case kind if kind.startswith("date"):

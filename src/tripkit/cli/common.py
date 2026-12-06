@@ -8,6 +8,7 @@ from typing import Annotated, NoReturn
 import typer
 from pydantic import BaseModel
 from rich.console import Console
+from rich.text import Text
 
 from tripkit import client
 
@@ -15,8 +16,22 @@ JsonOption = Annotated[bool, typer.Option("--json", help="Output JSON instead of
 
 
 def console() -> Console:
-    """Console for primary output (stdout). Rich honors NO_COLOR and non-terminals."""
-    return Console()
+    """Console for primary output (stdout). Rich honors NO_COLOR and non-terminals.
+
+    Markup is off: names come from users, and "[bold]x[/bold]" in a trip name
+    must be printed as typed. Use ``heading()`` for emphasis.
+    """
+    return Console(markup=False)
+
+
+def heading(name: str, details: str = "") -> Text:
+    """A line with ``name`` in bold, e.g. ``Summer camp  (ID 1)``."""
+    return Text.assemble((name, "bold"), details)
+
+
+def number(value: float) -> str:
+    """A number as people write it: ``0.5``, ``125``, ``1234.567`` (no ``1e+03``)."""
+    return f"{value:.10g}"
 
 
 def fail(message: str, code: int = 1) -> NoReturn:
@@ -67,4 +82,4 @@ def confirm_or_fail(question: str, force: bool) -> None:
 
 def format_amount(amount: float, unit: str) -> str:
     """E.g. ``125 g``, ``0.5 kg``, ``2 pcs``."""
-    return f"{amount:g} {unit}"
+    return f"{number(amount)} {unit}"

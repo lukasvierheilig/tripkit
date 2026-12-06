@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tripkit.api.deps import SessionDep
+from tripkit.api.deps import SessionDep, find
 from tripkit.api.schemas import MemberCreate, MemberRead, MemberUpdate
 from tripkit.api.trips import get_trip_or_404
 from tripkit.models import Member
@@ -20,7 +20,7 @@ CONFLICT: Responses = {409: {"description": "A member with this name already exi
 
 
 def get_member_or_404(session: Session, member_id: int) -> Member:
-    member = session.get(Member, member_id)
+    member = find(session, Member, member_id)
     if member is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=f"Member {member_id} not found.")
     return member

@@ -32,8 +32,7 @@ member of them.
 ### Portion factor
 
 How much a member eats relative to an average adult. Defaults to `1.0`;
-e.g. `0.5` for a child, `1.5` for a big eater. Must be greater than `0` and at
-most `10`.
+e.g. `0.5` for a child, `1.5` for a big eater. Between `0.01` and `10`.
 
 ### Total portions
 
@@ -56,7 +55,7 @@ _Avoid:_ recipe, dish.
 
 ### Ingredient
 
-One line of a meal: a name, an amount per person (greater than `0`) and a
+One line of a meal: a name, an amount per person (`0.001` to `100000`) and a
 unit, e.g. `pasta, 125 g`. Ingredient names are free text.
 
 ### Unit

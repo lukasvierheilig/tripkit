@@ -7,7 +7,16 @@ from rich.table import Table
 
 from tripkit import client
 from tripkit.api.schemas import MemberRead
-from tripkit.cli.common import JsonOption, call, confirm_or_fail, console, fail, print_json
+from tripkit.cli.common import (
+    JsonOption,
+    call,
+    confirm_or_fail,
+    console,
+    fail,
+    heading,
+    number,
+    print_json,
+)
 
 app = typer.Typer(help="Manage the members of a trip.", no_args_is_help=True)
 
@@ -26,7 +35,7 @@ def restriction_option(help: str) -> Any:
 
 
 def _portion(value: float) -> str:
-    return f"{value:g}"
+    return number(value)
 
 
 def _restrictions(member: MemberRead) -> str:
@@ -35,7 +44,7 @@ def _restrictions(member: MemberRead) -> str:
 
 def _print_member(member: MemberRead) -> None:
     out = console()
-    out.print(f"[bold]{member.name}[/bold]  (ID {member.id}, trip {member.trip_id})")
+    out.print(heading(member.name, f"  (ID {member.id}, trip {member.trip_id})"))
     out.print(f"Portion factor: {_portion(member.portion_factor)}", highlight=False)
     out.print(f"Dietary restrictions: {_restrictions(member)}", highlight=False)
 

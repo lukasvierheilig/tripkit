@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tripkit.api.deps import SessionDep
+from tripkit.api.deps import SessionDep, find
 from tripkit.api.schemas import TripCreate, TripRead, TripUpdate, check_date_order
 from tripkit.models import Trip
 
@@ -16,7 +16,7 @@ NOT_FOUND: dict[int | str, dict[str, Any]] = {404: {"description": "Trip not fou
 
 
 def get_trip_or_404(session: Session, trip_id: int) -> Trip:
-    trip = session.get(Trip, trip_id)
+    trip = find(session, Trip, trip_id)
     if trip is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=f"Trip {trip_id} not found.")
     return trip

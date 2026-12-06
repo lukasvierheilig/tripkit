@@ -160,7 +160,7 @@ async def test_adds_edits_and_removes_an_ingredient(tui: RecordingApp) -> None:
     ("values", "message"),
     [
         ({"name": "rice", "amount": "lots", "unit": "g"}, "Amount must be a number"),
-        ({"name": "rice", "amount": "0", "unit": "g"}, "Amount must be greater than 0."),
+        ({"name": "rice", "amount": "0", "unit": "g"}, "Amount must be at least 0.001."),
         (
             {"name": "rice", "amount": "1", "unit": "cups"},
             "Unit must be one of g, kg, ml, l or pcs.",

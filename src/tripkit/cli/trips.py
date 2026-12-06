@@ -8,14 +8,7 @@ from rich.table import Table
 
 from tripkit import client
 from tripkit.api.schemas import TripRead
-from tripkit.cli.common import (
-    JsonOption,
-    call,
-    confirm_or_fail,
-    console,
-    fail,
-    print_json,
-)
+from tripkit.cli.common import JsonOption, call, confirm_or_fail, console, fail, heading, print_json
 
 app = typer.Typer(help="Manage trips.", no_args_is_help=True)
 
@@ -40,7 +33,7 @@ def _date_range(trip: TripRead) -> str:
 
 def _print_trip(trip: TripRead) -> None:
     out = console()
-    out.print(f"[bold]{trip.name}[/bold]  (ID {trip.id})", highlight=False)
+    out.print(heading(trip.name, f"  (ID {trip.id})"), highlight=False)
     out.print(f"Dates: {_date_range(trip)}", highlight=False)
 
 

@@ -4,6 +4,7 @@ from collections.abc import Callable
 import pytest
 from typer.testing import CliRunner
 
+from tripkit.cli.common import format_amount
 from tripkit.cli.main import app
 from tripkit.domain.units import Unit
 from tripkit.models import Meal, Member, Trip
@@ -97,3 +98,17 @@ def test_unknown_trip() -> None:
 
     assert result.exit_code == 1
     assert result.stderr == "Error: Trip 999 not found.\n"
+
+
+@pytest.mark.parametrize(
+    ("value", "unit", "expected"),
+    [
+        (125, "g", "125 g"),
+        (0.5, "kg", "0.5 kg"),
+        (1234.567, "kg", "1234.567 kg"),  # not rounded to 1234.57
+        (50_000_000, "kg", "50000000 kg"),  # not 5e+07
+        (0.001, "kg", "0.001 kg"),
+    ],
+)
+def test_amounts_are_written_out(value: float, unit: str, expected: str) -> None:
+    assert format_amount(value, unit) == expected

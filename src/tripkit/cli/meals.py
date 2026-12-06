@@ -14,6 +14,7 @@ from tripkit.cli.common import (
     console,
     fail,
     format_amount,
+    heading,
     print_json,
 )
 
@@ -84,7 +85,7 @@ def show(meal_id: MealId, json: JsonOption = False) -> None:
         return
 
     out = console()
-    out.print(f"[bold]{meal.name}[/bold]  (ID {meal.id}, trip {meal.trip_id})")
+    out.print(heading(meal.name, f"  (ID {meal.id}, trip {meal.trip_id})"))
     if not meal.ingredients:
         out.print(
             f"No ingredients yet. Add one with: "

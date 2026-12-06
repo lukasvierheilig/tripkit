@@ -48,6 +48,17 @@ class TestCreate:
         assert "The end date can't be before the start date." in result.stderr
 
 
+class TestPrinting:
+    def test_names_are_printed_as_typed(self) -> None:
+        """Rich markup in a name must not be interpreted."""
+        created = tripkit("trip", "create", "[bold]Camp[/bold] [red]x")
+        listed = tripkit("trip", "list")
+        shown = tripkit("trip", "show", "1")
+
+        for result in (created, listed, shown):
+            assert "[bold]Camp[/bold] [red]x" in result.stdout
+
+
 class TestList:
     def test_empty_list_explains_how_to_start(self) -> None:
         result = tripkit("trip", "list")

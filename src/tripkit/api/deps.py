@@ -14,3 +14,10 @@ def get_session(request: Request) -> Iterator[Session]:
 
 
 SessionDep = Annotated[Session, Depends(get_session)]
+
+MAX_ID = 2**63 - 1  # SQLite's largest integer; larger IDs can't exist
+
+
+def find[T](session: Session, model: type[T], id_: int) -> T | None:
+    """The row with this ID, or ``None`` — also for IDs SQLite can't store."""
+    return session.get(model, id_) if 0 < id_ <= MAX_ID else None

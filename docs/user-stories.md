@@ -50,7 +50,8 @@ scripts use the command line.
 As the organizer, I want to create a trip with a name and, optionally, its
 first and last day, so that I can start planning it.
 
-- The name is required (1–200 characters, surrounding spaces removed).
+- The name is required (1–200 characters, surrounding spaces removed, no line
+  breaks or tabs).
 - Start and end date are optional; the end date can't be before the start date.
 - Invalid input is explained and nothing is created.
 - The new trip appears in the list of trips.
@@ -96,7 +97,7 @@ group.
 - The name is required and unique within the trip, ignoring case ("Anna" and
   "anna" are the same member).
 - The [portion factor](glossary.md#portion-factor) is optional (default 1),
-  greater than 0 and at most 10.
+  between 0.01 and 10.
 - [Dietary restrictions](glossary.md#dietary-restriction) are optional labels;
   they are stored lowercase, without duplicates.
 
@@ -146,7 +147,8 @@ As the organizer, I want to add ingredients to a meal with an amount per
 person and a [unit](glossary.md#unit), so that the shopping list can be
 calculated.
 
-- The amount is greater than 0; the unit is one of `g`, `kg`, `ml`, `l`, `pcs`.
+- The amount is between 0.001 and 100,000; the unit is one of `g`, `kg`,
+  `ml`, `l`, `pcs`.
 - Invalid input is explained and nothing is added.
 
 ### US-15 Edit an ingredient
