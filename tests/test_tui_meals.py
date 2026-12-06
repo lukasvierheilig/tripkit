@@ -159,10 +159,13 @@ async def test_adds_edits_and_removes_an_ingredient(tui: RecordingApp) -> None:
 @pytest.mark.parametrize(
     ("values", "message"),
     [
-        ({"name": "rice", "amount": "lots", "unit": "g"}, "amount: enter a number"),
-        ({"name": "rice", "amount": "0", "unit": "g"}, "amount: Input should be greater than 0"),
-        ({"name": "rice", "amount": "1", "unit": "cups"}, "unit: Input should be"),
-        ({"name": "", "amount": "1", "unit": "g"}, "name: String should have at least 1"),
+        ({"name": "rice", "amount": "lots", "unit": "g"}, "Amount must be a number"),
+        ({"name": "rice", "amount": "0", "unit": "g"}, "Amount must be greater than 0."),
+        (
+            {"name": "rice", "amount": "1", "unit": "cups"},
+            "Unit must be one of g, kg, ml, l or pcs.",
+        ),
+        ({"name": "", "amount": "1", "unit": "g"}, "Name can't be empty."),
     ],
     ids=["not a number", "zero", "unknown unit", "no name"],
 )
@@ -260,5 +263,5 @@ async def test_cancelling_changes_nothing(tui: RecordingApp) -> None:
 
 def test_parse_amount() -> None:
     assert parse_amount("0.5") == 0.5
-    with pytest.raises(ValueError, match="enter a number"):
+    with pytest.raises(ValueError, match="must be a number"):
         parse_amount("")

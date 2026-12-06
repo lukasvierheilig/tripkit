@@ -27,7 +27,7 @@ class TestAdd:
         result = tripkit("member", "add", "Anna", "--trip", str(trip.id), "--portion", value)
 
         assert result.exit_code == 1
-        assert "numbers must be finite" in result.stderr
+        assert "Numbers must be finite" in result.stderr
 
     def test_confirms_and_stores_all_fields(self, create_trip: CreateTrip) -> None:
         trip = create_trip()
@@ -62,7 +62,7 @@ class TestAdd:
         result = tripkit("member", "add", "Anna", "--trip", str(trip.id), "--portion", "0")
 
         assert result.exit_code == 1
-        assert "portion_factor" in result.stderr
+        assert "Portion factor" in result.stderr
 
     def test_unknown_trip(self) -> None:
         result = tripkit("member", "add", "Anna", "--trip", "999")
@@ -85,6 +85,13 @@ class TestList:
         assert "Anna" in result.stdout and "vegan" in result.stdout
         assert "Ben" in result.stdout
         assert "2 members, 2 portions in total." in result.stdout
+
+    def test_singular_for_one(self, create_member: CreateMember) -> None:
+        member = create_member(portion_factor=1)
+
+        result = tripkit("member", "list", "--trip", str(member.trip_id))
+
+        assert "1 member, 1 portion in total." in result.stdout
 
     def test_empty_trip_explains_how_to_add(self, create_trip: CreateTrip) -> None:
         trip = create_trip()

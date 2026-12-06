@@ -49,6 +49,11 @@ Shopping list response:
 - **Status codes:** create → `201` with the created object; `PATCH` updates
   only the fields sent; delete → `204`; unknown ID → `404`; invalid input →
   `422`; name already taken → `409`.
+- **Error messages** are plain sentences a frontend can show as they are. For
+  invalid input (`422`), `detail` is a list with one entry per problem:
+  `{"loc": ["body", "portion_factor"], "type": "greater_than", "msg": "Portion
+  factor must be greater than 0."}` — `loc` and `type` for programs, `msg` for
+  people. Other errors have a single message in `detail`.
 - **Cascading deletes:** deleting a trip deletes its members, meals and
   ingredients; deleting a meal deletes its ingredients.
 - **Amounts** are plain floats. Rounding and readable units are handled by the

@@ -20,9 +20,9 @@ def test_us01_cli_creates_a_trip() -> None:
 
 def test_us01_cli_explains_invalid_input_and_creates_nothing() -> None:
     error = fails("trip", "create", "Camp", "--start", "2027-07-14", "--end", "2027-07-01")
-    assert "end_date must not be before start_date" in error
-    assert "name" in fails("trip", "create", " ")
-    assert "name" in fails("trip", "create", "x" * 201)
+    assert "The end date can't be before the start date." in error
+    assert "Name" in fails("trip", "create", " ")
+    assert "Name" in fails("trip", "create", "x" * 201)
 
     assert data("trip", "list") == []
 
@@ -62,7 +62,7 @@ def test_us04_cli_edits_a_trip() -> None:
     }
 
     # The rules apply to the combination of old and new values.
-    assert "end_date must not be before" in fails("trip", "update", trip, "--end", "2027-06-30")
+    assert "end date can't be before" in fails("trip", "update", trip, "--end", "2027-06-30")
 
     ok("trip", "update", trip, "--clear-dates")
     shown = data("trip", "show", trip)

@@ -252,7 +252,7 @@ The MVP is done when this path works end-to-end through the API and the CLI.
    1. [User stories](user-stories.md) and a story test per story for the CLI. ✅
    2. CLI moved onto the typed client (no behavior change). ✅
    3. Friendlier error messages from the API: plain wording, no IDs the user
-      never sees, no raw validation texts.
+      never sees, no raw validation texts. ✅
    4. Edge cases checked systematically (e.g. odd numbers, long names).
    5. TUI marked deprecated; release **v0.2.0**.
 6. **Web UI (completes v0.3.0)** — see [9.4 Web UI MVP](#94-web-ui-mvp).

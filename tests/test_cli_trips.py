@@ -45,7 +45,7 @@ class TestCreate:
 
         assert result.exit_code == 1
         assert result.stdout == ""
-        assert "end_date must not be before start_date" in result.stderr
+        assert "The end date can't be before the start date." in result.stderr
 
 
 class TestList:

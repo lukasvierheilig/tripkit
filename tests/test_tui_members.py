@@ -94,11 +94,11 @@ async def test_portion_factor_defaults_to_one(tui: RecordingApp) -> None:
 @pytest.mark.parametrize(
     ("values", "message"),
     [
-        ({"name": "Anna", "portion": "half"}, "portion factor: enter a number"),
-        ({"name": "Anna", "portion": "nan"}, "numbers must be finite"),
-        ({"name": "Anna", "portion": "11"}, "portion_factor: Input should be less than or equal"),
+        ({"name": "Anna", "portion": "half"}, "Portion factor must be a number"),
+        ({"name": "Anna", "portion": "nan"}, "Numbers must be finite"),
+        ({"name": "Anna", "portion": "11"}, "Portion factor can be at most 10."),
         ({"name": "anna"}, "already"),
-        ({"name": ""}, "name: String should have at least 1 character"),
+        ({"name": ""}, "Name can't be empty."),
     ],
     ids=["not a number", "nan", "too large", "name taken", "no name"],
 )

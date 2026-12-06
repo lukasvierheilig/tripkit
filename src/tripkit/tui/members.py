@@ -20,7 +20,7 @@ def parse_portion(text: str) -> float:
     try:
         return float(text) if text else 1.0
     except ValueError:
-        raise ValueError("portion factor: enter a number, e.g. 0.5 or 1.5.") from None
+        raise ValueError("Portion factor must be a number, e.g. 0.5 or 1.5.") from None
 
 
 def parse_restrictions(text: str) -> list[str]:

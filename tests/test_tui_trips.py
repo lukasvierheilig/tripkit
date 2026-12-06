@@ -121,10 +121,10 @@ async def test_save_button_creates_the_trip(tui: RecordingApp) -> None:
 @pytest.mark.parametrize(
     ("name", "start", "end", "message"),
     [
-        ("", "", "", "name: String should have at least 1 character"),
-        ("Camp", "2027-07-14", "2027-07-01", "end_date must not be before start_date"),
-        ("Camp", "1 July", "", "start date: use the format YYYY-MM-DD"),
-        ("Camp", "", "2027-13-01", "end date: use the format YYYY-MM-DD"),
+        ("", "", "", "Name can't be empty."),
+        ("Camp", "2027-07-14", "2027-07-01", "The end date can't be before the start date."),
+        ("Camp", "1 July", "", "Start date must be a date in the format YYYY-MM-DD"),
+        ("Camp", "", "2027-13-01", "End date must be a date in the format YYYY-MM-DD"),
     ],
 )
 async def test_form_shows_validation_errors(
@@ -453,7 +453,7 @@ async def test_editing_shows_validation_errors(
         await pilot.pause()
 
         assert isinstance(pilot.app.screen, TripFormScreen)
-        assert "end_date must not be before start_date" in form_error(pilot)
+        assert "The end date can't be before the start date." in form_error(pilot)
 
 
 async def test_cancelling_an_edit_changes_nothing(

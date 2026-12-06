@@ -54,7 +54,7 @@ def request(method: str, path: str, json: dict[str, Any] | None = None) -> Any:
     try:
         _ = json_lib.dumps(json, allow_nan=False)
     except ValueError:  # e.g. a portion factor of "nan" or "inf"
-        raise ApiError(422, "numbers must be finite, e.g. 0.5 (not nan or inf).") from None
+        raise ApiError(422, "Numbers must be finite, e.g. 0.5 (not nan or inf).") from None
     try:
         with get_client() as client:
             response = client.request(method, path, json=json)
@@ -74,16 +74,10 @@ def _error_message(response: httpx2.Response) -> str:
 
     if isinstance(detail, str):
         return detail
-    if isinstance(detail, list):  # FastAPI validation errors
+    if isinstance(detail, list):  # invalid input: one plain sentence per problem
         errors = cast(list[dict[str, Any]], detail)
-        return "; ".join(_validation_message(error) for error in errors)
+        return " ".join(str(error.get("msg", "Invalid value.")) for error in errors)
     return f"Backend responded with HTTP {response.status_code}."
-
-
-def _validation_message(error: dict[str, Any]) -> str:
-    field = ".".join(str(part) for part in error.get("loc", []) if part != "body")
-    message = error.get("msg", "invalid value").removeprefix("Value error, ")
-    return f"{field}: {message}" if field else message
 
 
 # --- Typed calls --------------------------------------------------------------

@@ -32,6 +32,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Error messages for invalid input are plain sentences, e.g. "Portion factor
+  must be greater than 0." instead of "portion_factor: Input should be greater
+  than 0".
+- `tripkit member list` says "1 member" and "1 portion" for one.
+
 - `tripkit member add/update --portion nan` (or `inf`) no longer crashes; it
   reports that numbers must be finite.
 

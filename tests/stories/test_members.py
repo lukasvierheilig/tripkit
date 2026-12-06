@@ -28,9 +28,9 @@ def test_us06_cli_explains_invalid_members(trip: str) -> None:
     ok("member", "add", "Anna", "--trip", trip)
 
     assert "already exists" in fails("member", "add", "anna", "--trip", trip)  # ignoring case
-    assert "portion_factor" in fails("member", "add", "Ben", "--trip", trip, "-p", "0")
-    assert "portion_factor" in fails("member", "add", "Ben", "--trip", trip, "-p", "11")
-    assert "name" in fails("member", "add", " ", "--trip", trip)
+    assert "Portion factor" in fails("member", "add", "Ben", "--trip", trip, "-p", "0")
+    assert "Portion factor" in fails("member", "add", "Ben", "--trip", trip, "-p", "11")
+    assert "Name" in fails("member", "add", " ", "--trip", trip)
 
     assert [name for name, _, _ in members(trip)] == ["Anna"]
 

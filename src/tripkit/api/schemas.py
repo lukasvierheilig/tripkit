@@ -5,6 +5,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
+from tripkit.api.errors import label
 from tripkit.domain.units import Unit
 from tripkit.models import NAME_MAX_LENGTH
 
@@ -33,7 +34,7 @@ def unique_in_order(values: list[str]) -> list[str]:
 def check_date_order(start_date: date | None, end_date: date | None) -> None:
     """Raise ``ValueError`` if the end date lies before the start date."""
     if start_date and end_date and end_date < start_date:
-        raise ValueError("end_date must not be before start_date")
+        raise ValueError("The end date can't be before the start date.")
 
 
 class Health(BaseModel):
@@ -60,8 +61,7 @@ class TripUpdate(BaseModel):
 
     @model_validator(mode="after")
     def _name_not_null(self) -> Self:
-        if "name" in self.model_fields_set and self.name is None:
-            raise ValueError("name must not be null")
+        _reject_nulls(self, "name")
         return self
 
 
@@ -136,7 +136,7 @@ def _reject_nulls(model: BaseModel, *fields: str) -> None:
     """In partial updates, a field may be omitted but not set to null."""
     for field in fields:
         if field in model.model_fields_set and getattr(model, field) is None:
-            raise ValueError(f"{field} must not be null")
+            raise ValueError(f"{label([field])} can't be removed.")
 
 
 # --- Ingredients -------------------------------------------------------------

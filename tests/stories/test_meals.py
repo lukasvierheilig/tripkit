@@ -66,7 +66,9 @@ def test_us14_cli_adds_ingredients(trip: str) -> None:
     assert "Added pasta (125 g) per person" in ok(
         "ingredient", "add", "pasta", "125", "g", "--meal", meal
     )
-    assert "amount" in fails("ingredient", "add", "rice", "0", "g", "--meal", meal)
+    assert "Amount must be greater than 0." in fails(
+        "ingredient", "add", "rice", "0", "g", "--meal", meal
+    )
     assert tripkit("ingredient", "add", "rice", "1", "cups", "--meal", meal).exit_code == 2
 
     assert meals(trip) == {"Pasta night": [("pasta", 125, "g")]}

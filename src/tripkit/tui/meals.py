@@ -20,7 +20,7 @@ def parse_amount(text: str) -> float:
     try:
         return float(text)
     except ValueError:
-        raise ValueError("amount: enter a number, e.g. 125 or 0.5.") from None
+        raise ValueError("Amount must be a number, e.g. 125 or 0.5.") from None
 
 
 class MealFormScreen(FormScreen[MealRead]):

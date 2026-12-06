@@ -89,8 +89,11 @@ def list_members(trip: TripOption, json: JsonOption = False) -> None:
         )
     console().print(table)
     total = sum(member.portion_factor for member in members)
+    members_noun = "member" if len(members) == 1 else "members"
+    portions_noun = "portion" if total == 1 else "portions"
     console().print(
-        f"{len(members)} members, {_portion(total)} portions in total.", highlight=False
+        f"{len(members)} {members_noun}, {_portion(total)} {portions_noun} in total.",
+        highlight=False,
     )
 
 

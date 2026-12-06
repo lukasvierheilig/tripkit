@@ -146,7 +146,9 @@ def parse_date(text: str, label: str) -> date | None:
     try:
         return date.fromisoformat(text)
     except ValueError:
-        raise ValueError(f"{label}: use the format YYYY-MM-DD, e.g. 2027-07-01.") from None
+        raise ValueError(
+            f"{label} must be a date in the format YYYY-MM-DD, e.g. 2027-07-01."
+        ) from None
 
 
 class TripFormScreen(FormScreen[TripRead]):
@@ -167,8 +169,8 @@ class TripFormScreen(FormScreen[TripRead]):
     @override
     def submit(self) -> TripRead:
         name = self.value("name")
-        start_date = parse_date(self.value("start-date"), "start date")
-        end_date = parse_date(self.value("end-date"), "end date")
+        start_date = parse_date(self.value("start-date"), "Start date")
+        end_date = parse_date(self.value("end-date"), "End date")
         if self.trip:
             return client.update_trip(
                 self.trip.id, name=name, start_date=start_date, end_date=end_date
