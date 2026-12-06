@@ -4,7 +4,7 @@ from typing import Annotated
 
 import typer
 
-from tripkit import __version__
+from tripkit import __version__, client
 from tripkit.cli import ingredients, meals, members, shopping, trips
 from tripkit.cli.common import call, console
 
@@ -46,7 +46,7 @@ def status() -> None:
 
     Example: tripkit status
     """
-    call("GET", "/health")
+    call(client.health)
     console().print("Backend is up.")
 
 

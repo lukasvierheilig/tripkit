@@ -1,9 +1,11 @@
 """`tripkit ingredient …` commands."""
 
-from typing import Annotated, Any
+from typing import Annotated
 
 import typer
 
+from tripkit import client
+from tripkit.api.schemas import IngredientRead
 from tripkit.cli.common import (
     JsonOption,
     call,
@@ -22,8 +24,8 @@ IngredientId = Annotated[
 ]
 
 
-def _describe(ingredient: dict[str, Any]) -> str:
-    return f"{ingredient['name']} ({format_amount(ingredient['amount'], ingredient['unit'])})"
+def _describe(ingredient: IngredientRead) -> str:
+    return f"{ingredient.name} ({format_amount(ingredient.amount, ingredient.unit)})"
 
 
 @app.command()
@@ -40,17 +42,13 @@ def add(
 
     Example: tripkit ingredient add pasta 125 g --meal 2
     """
-    ingredient = call(
-        "POST",
-        f"/meals/{meal}/ingredients",
-        json={"name": name, "amount": amount, "unit": unit.value},
-    )
+    ingredient = call(client.create_ingredient, meal, name, amount, unit.value)
     if json:
         print_json(ingredient)
     else:
         console().print(
-            f"Added {_describe(ingredient)} per person to meal {ingredient['meal_id']} "
-            f"(ingredient ID {ingredient['id']}).",
+            f"Added {_describe(ingredient)} per person to meal {ingredient.meal_id} "
+            f"(ingredient ID {ingredient.id}).",
             highlight=False,
         )
 
@@ -69,7 +67,7 @@ def update(
 
     Example: tripkit ingredient update 5 --amount 0.15 --unit kg
     """
-    changes: dict[str, Any] = {}
+    changes: client.IngredientChanges = {}
     if name is not None:
         changes["name"] = name
     if amount is not None:
@@ -79,12 +77,12 @@ def update(
     if not changes:
         fail("nothing to change. Use --name, --amount or --unit.", code=2)
 
-    ingredient = call("PATCH", f"/ingredients/{ingredient_id}", json=changes)
+    ingredient = call(client.update_ingredient, ingredient_id, **changes)
     if json:
         print_json(ingredient)
     else:
         console().print(
-            f"Updated ingredient {ingredient['id']}: {_describe(ingredient)} per person.",
+            f"Updated ingredient {ingredient.id}: {_describe(ingredient)} per person.",
             highlight=False,
         )
 
@@ -100,9 +98,7 @@ def remove(
 
     Example: tripkit ingredient remove 5
     """
-    ingredient = call("GET", f"/ingredients/{ingredient_id}")
-    confirm_or_fail(f"Remove {_describe(ingredient)} from meal {ingredient['meal_id']}?", force)
-    call("DELETE", f"/ingredients/{ingredient_id}")
-    console().print(
-        f"Removed {ingredient['name']} from meal {ingredient['meal_id']}.", highlight=False
-    )
+    ingredient = call(client.get_ingredient, ingredient_id)
+    confirm_or_fail(f"Remove {_describe(ingredient)} from meal {ingredient.meal_id}?", force)
+    call(client.delete_ingredient, ingredient_id)
+    console().print(f"Removed {ingredient.name} from meal {ingredient.meal_id}.", highlight=False)

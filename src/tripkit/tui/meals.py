@@ -64,7 +64,7 @@ class IngredientFormScreen(FormScreen[IngredientRead]):
         amount = parse_amount(self.value("amount"))
         unit = self.value("unit").lower()
         if self.ingredient:
-            return client.update_ingredient(self.ingredient.id, name, amount, unit)
+            return client.update_ingredient(self.ingredient.id, name=name, amount=amount, unit=unit)
         return client.create_ingredient(self.meal_id, name, amount, unit)
 
 

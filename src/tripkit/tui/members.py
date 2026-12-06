@@ -59,7 +59,9 @@ class MemberFormScreen(FormScreen[MemberRead]):
         portion = parse_portion(self.value("portion"))
         restrictions = parse_restrictions(self.value("restrictions"))
         if self.member:
-            return client.update_member(self.member.id, name, portion, restrictions)
+            return client.update_member(
+                self.member.id, name=name, portion_factor=portion, dietary_restrictions=restrictions
+            )
         return client.create_member(self.trip_id, name, portion, restrictions)
 
 

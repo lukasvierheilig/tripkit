@@ -5,6 +5,8 @@ from typing import Annotated, Any
 import typer
 from rich.table import Table
 
+from tripkit import client
+from tripkit.api.schemas import MemberRead
 from tripkit.cli.common import JsonOption, call, confirm_or_fail, console, fail, print_json
 
 app = typer.Typer(help="Manage the members of a trip.", no_args_is_help=True)
@@ -27,14 +29,14 @@ def _portion(value: float) -> str:
     return f"{value:g}"
 
 
-def _restrictions(member: dict[str, Any]) -> str:
-    return ", ".join(member["dietary_restrictions"]) or "-"
+def _restrictions(member: MemberRead) -> str:
+    return ", ".join(member.dietary_restrictions) or "-"
 
 
-def _print_member(member: dict[str, Any]) -> None:
+def _print_member(member: MemberRead) -> None:
     out = console()
-    out.print(f"[bold]{member['name']}[/bold]  (ID {member['id']}, trip {member['trip_id']})")
-    out.print(f"Portion factor: {_portion(member['portion_factor'])}", highlight=False)
+    out.print(f"[bold]{member.name}[/bold]  (ID {member.id}, trip {member.trip_id})")
+    out.print(f"Portion factor: {_portion(member.portion_factor)}", highlight=False)
     out.print(f"Dietary restrictions: {_restrictions(member)}", highlight=False)
 
 
@@ -54,16 +56,12 @@ def add(
 
     Example: tripkit member add Anna --trip 1 --portion 0.5 -r vegetarian
     """
-    member = call(
-        "POST",
-        f"/trips/{trip}/members",
-        json={"name": name, "portion_factor": portion, "dietary_restrictions": restriction or []},
-    )
+    member = call(client.create_member, trip, name, portion, restriction or [])
     if json:
         print_json(member)
     else:
         console().print(
-            f"Added {member['name']} to trip {member['trip_id']} (member ID {member['id']}).",
+            f"Added {member.name} to trip {member.trip_id} (member ID {member.id}).",
             highlight=False,
         )
 
@@ -74,7 +72,7 @@ def list_members(trip: TripOption, json: JsonOption = False) -> None:
 
     Example: tripkit member list --trip 1
     """
-    members = call("GET", f"/trips/{trip}/members")
+    members = call(client.list_members, trip)
     if json:
         print_json(members)
         return
@@ -87,13 +85,10 @@ def list_members(trip: TripOption, json: JsonOption = False) -> None:
     table = Table("ID", "Name", "Portion", "Dietary restrictions")
     for member in members:
         table.add_row(
-            str(member["id"]),
-            member["name"],
-            _portion(member["portion_factor"]),
-            _restrictions(member),
+            str(member.id), member.name, _portion(member.portion_factor), _restrictions(member)
         )
     console().print(table)
-    total = sum(member["portion_factor"] for member in members)
+    total = sum(member.portion_factor for member in members)
     console().print(
         f"{len(members)} members, {_portion(total)} portions in total.", highlight=False
     )
@@ -105,7 +100,7 @@ def show(member_id: MemberId, json: JsonOption = False) -> None:
 
     Example: tripkit member show 3
     """
-    member = call("GET", f"/members/{member_id}")
+    member = call(client.get_member, member_id)
     if json:
         print_json(member)
     else:
@@ -130,7 +125,7 @@ def update(
 
     Example: tripkit member update 3 --portion 1.5 -r vegan -r gluten-free
     """
-    changes: dict[str, Any] = {}
+    changes: client.MemberChanges = {}
     if clear_restrictions:
         if restriction:
             fail("--clear-restrictions can't be combined with --restriction.", code=2)
@@ -147,11 +142,11 @@ def update(
             code=2,
         )
 
-    member = call("PATCH", f"/members/{member_id}", json=changes)
+    member = call(client.update_member, member_id, **changes)
     if json:
         print_json(member)
     else:
-        console().print(f"Updated member {member['id']}.", highlight=False)
+        console().print(f"Updated member {member.id}.", highlight=False)
         _print_member(member)
 
 
@@ -166,7 +161,7 @@ def remove(
 
     Example: tripkit member remove 3
     """
-    member = call("GET", f"/members/{member_id}")
-    confirm_or_fail(f"Remove {member['name']} from trip {member['trip_id']}?", force)
-    call("DELETE", f"/members/{member_id}")
-    console().print(f"Removed {member['name']} from trip {member['trip_id']}.", highlight=False)
+    member = call(client.get_member, member_id)
+    confirm_or_fail(f"Remove {member.name} from trip {member.trip_id}?", force)
+    call(client.delete_member, member_id)
+    console().print(f"Removed {member.name} from trip {member.trip_id}.", highlight=False)

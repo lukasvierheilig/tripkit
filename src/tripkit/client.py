@@ -1,19 +1,28 @@
-"""HTTP client for the backend, shared by the CLI and the TUI.
+"""HTTP client for the backend, used by the CLI (and the deprecated TUI).
 
 ``request`` is the low-level call returning decoded JSON. The typed functions
-below it return the Pydantic models from ``tripkit.api.schemas``; the TUI uses
-them, the CLI moves to them step by step.
+below it are what the frontends use: they take plain values and return the
+Pydantic models from ``tripkit.api.schemas``. Partial updates take only the
+fields to change, as keyword arguments.
 """
 
 import json as json_lib
 from datetime import date
-from typing import Any, cast
+from typing import Any, TypedDict, Unpack, cast
 
 import httpx2
 from pydantic import TypeAdapter
+from pydantic_core import to_jsonable_python
 
 from tripkit import config
-from tripkit.api.schemas import IngredientRead, MealRead, MemberRead, TripRead
+from tripkit.api.schemas import (
+    Health,
+    IngredientRead,
+    MealRead,
+    MemberRead,
+    ShoppingListRead,
+    TripRead,
+)
 
 
 class BackendUnavailable(Exception):
@@ -79,111 +88,149 @@ def _validation_message(error: dict[str, Any]) -> str:
 
 # --- Typed calls --------------------------------------------------------------
 
-_trip_list = TypeAdapter(list[TripRead])
+
+def _send(method: str, path: str, payload: object = None) -> Any:
+    """``request`` with a payload that may contain dates (sent as ISO strings)."""
+    return request(method, path, json=to_jsonable_python(payload) if payload is not None else None)
+
+
+def health() -> Health:
+    return Health.model_validate(request("GET", "/health"))
+
+
+# Trips
+
+_trips = TypeAdapter(list[TripRead])
+
+
+class TripChanges(TypedDict, total=False):
+    name: str
+    start_date: date | None
+    end_date: date | None
 
 
 def list_trips() -> list[TripRead]:
-    return _trip_list.validate_python(request("GET", "/trips"))
+    return _trips.validate_python(request("GET", "/trips"))
 
 
 def get_trip(trip_id: int) -> TripRead:
     return TripRead.model_validate(request("GET", f"/trips/{trip_id}"))
 
 
-def _trip_payload(name: str, start_date: date | None, end_date: date | None) -> dict[str, Any]:
-    return {
-        "name": name,
-        "start_date": start_date.isoformat() if start_date else None,
-        "end_date": end_date.isoformat() if end_date else None,
-    }
-
-
 def create_trip(
     name: str, start_date: date | None = None, end_date: date | None = None
 ) -> TripRead:
-    """Create a trip. The backend validates the values (``ApiError`` with status 422)."""
-    payload = _trip_payload(name, start_date, end_date)
-    return TripRead.model_validate(request("POST", "/trips", json=payload))
+    payload = {"name": name, "start_date": start_date, "end_date": end_date}
+    return TripRead.model_validate(_send("POST", "/trips", payload))
 
 
-def update_trip(
-    trip_id: int, name: str, start_date: date | None, end_date: date | None
-) -> TripRead:
-    """Replace name and dates of a trip; ``None`` clears a date."""
-    payload = _trip_payload(name, start_date, end_date)
-    return TripRead.model_validate(request("PATCH", f"/trips/{trip_id}", json=payload))
+def update_trip(trip_id: int, **changes: Unpack[TripChanges]) -> TripRead:
+    """Change only the given fields; a date of ``None`` clears it."""
+    return TripRead.model_validate(_send("PATCH", f"/trips/{trip_id}", changes))
 
 
 def delete_trip(trip_id: int) -> None:
     request("DELETE", f"/trips/{trip_id}")
 
 
-_member_list = TypeAdapter(list[MemberRead])
+# Members
+
+_members = TypeAdapter(list[MemberRead])
+
+
+class MemberChanges(TypedDict, total=False):
+    name: str
+    portion_factor: float
+    dietary_restrictions: list[str]
 
 
 def list_members(trip_id: int) -> list[MemberRead]:
-    return _member_list.validate_python(request("GET", f"/trips/{trip_id}/members"))
+    return _members.validate_python(request("GET", f"/trips/{trip_id}/members"))
 
 
-def _member_payload(
-    name: str, portion_factor: float, dietary_restrictions: list[str]
-) -> dict[str, Any]:
-    return {
-        "name": name,
-        "portion_factor": portion_factor,
-        "dietary_restrictions": dietary_restrictions,
-    }
+def get_member(member_id: int) -> MemberRead:
+    return MemberRead.model_validate(request("GET", f"/members/{member_id}"))
 
 
 def create_member(
-    trip_id: int, name: str, portion_factor: float, dietary_restrictions: list[str]
+    trip_id: int,
+    name: str,
+    portion_factor: float = 1.0,
+    dietary_restrictions: list[str] | None = None,
 ) -> MemberRead:
-    payload = _member_payload(name, portion_factor, dietary_restrictions)
-    return MemberRead.model_validate(request("POST", f"/trips/{trip_id}/members", json=payload))
+    payload = {
+        "name": name,
+        "portion_factor": portion_factor,
+        "dietary_restrictions": dietary_restrictions or [],
+    }
+    return MemberRead.model_validate(_send("POST", f"/trips/{trip_id}/members", payload))
 
 
-def update_member(
-    member_id: int, name: str, portion_factor: float, dietary_restrictions: list[str]
-) -> MemberRead:
-    payload = _member_payload(name, portion_factor, dietary_restrictions)
-    return MemberRead.model_validate(request("PATCH", f"/members/{member_id}", json=payload))
+def update_member(member_id: int, **changes: Unpack[MemberChanges]) -> MemberRead:
+    """Change only the given fields; restrictions are replaced as a whole."""
+    return MemberRead.model_validate(_send("PATCH", f"/members/{member_id}", changes))
 
 
 def delete_member(member_id: int) -> None:
     request("DELETE", f"/members/{member_id}")
 
 
-_meal_list = TypeAdapter(list[MealRead])
+# Meals
+
+_meals = TypeAdapter(list[MealRead])
 
 
 def list_meals(trip_id: int) -> list[MealRead]:
     """The meals of a trip, each with its ingredients."""
-    return _meal_list.validate_python(request("GET", f"/trips/{trip_id}/meals"))
+    return _meals.validate_python(request("GET", f"/trips/{trip_id}/meals"))
+
+
+def get_meal(meal_id: int) -> MealRead:
+    return MealRead.model_validate(request("GET", f"/meals/{meal_id}"))
 
 
 def create_meal(trip_id: int, name: str) -> MealRead:
-    return MealRead.model_validate(request("POST", f"/trips/{trip_id}/meals", json={"name": name}))
+    return MealRead.model_validate(_send("POST", f"/trips/{trip_id}/meals", {"name": name}))
 
 
 def rename_meal(meal_id: int, name: str) -> MealRead:
-    return MealRead.model_validate(request("PATCH", f"/meals/{meal_id}", json={"name": name}))
+    return MealRead.model_validate(_send("PATCH", f"/meals/{meal_id}", {"name": name}))
 
 
 def delete_meal(meal_id: int) -> None:
     request("DELETE", f"/meals/{meal_id}")
 
 
+# Ingredients
+
+
+class IngredientChanges(TypedDict, total=False):
+    name: str
+    amount: float
+    unit: str
+
+
+def get_ingredient(ingredient_id: int) -> IngredientRead:
+    return IngredientRead.model_validate(request("GET", f"/ingredients/{ingredient_id}"))
+
+
 def create_ingredient(meal_id: int, name: str, amount: float, unit: str) -> IngredientRead:
     payload = {"name": name, "amount": amount, "unit": unit}
-    path = f"/meals/{meal_id}/ingredients"
-    return IngredientRead.model_validate(request("POST", path, json=payload))
+    return IngredientRead.model_validate(_send("POST", f"/meals/{meal_id}/ingredients", payload))
 
 
-def update_ingredient(ingredient_id: int, name: str, amount: float, unit: str) -> IngredientRead:
-    payload = {"name": name, "amount": amount, "unit": unit}
+def update_ingredient(ingredient_id: int, **changes: Unpack[IngredientChanges]) -> IngredientRead:
+    """Change only the given fields."""
     path = f"/ingredients/{ingredient_id}"
-    return IngredientRead.model_validate(request("PATCH", path, json=payload))
+    return IngredientRead.model_validate(_send("PATCH", path, changes))
 
 
 def delete_ingredient(ingredient_id: int) -> None:
     request("DELETE", f"/ingredients/{ingredient_id}")
+
+
+# Shopping list
+
+
+def get_shopping_list(trip_id: int) -> ShoppingListRead:
+    return ShoppingListRead.model_validate(request("GET", f"/trips/{trip_id}/shopping-list"))

@@ -170,7 +170,9 @@ class TripFormScreen(FormScreen[TripRead]):
         start_date = parse_date(self.value("start-date"), "start date")
         end_date = parse_date(self.value("end-date"), "end date")
         if self.trip:
-            return client.update_trip(self.trip.id, name, start_date, end_date)
+            return client.update_trip(
+                self.trip.id, name=name, start_date=start_date, end_date=end_date
+            )
         return client.create_trip(name, start_date, end_date)
 
 

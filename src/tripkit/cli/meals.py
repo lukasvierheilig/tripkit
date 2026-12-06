@@ -1,10 +1,12 @@
 """`tripkit meal …` commands."""
 
-from typing import Annotated, Any
+from typing import Annotated
 
 import typer
 from rich.table import Table
 
+from tripkit import client
+from tripkit.api.schemas import MealRead
 from tripkit.cli.common import (
     JsonOption,
     call,
@@ -23,13 +25,8 @@ TripOption = Annotated[
 MealId = Annotated[int, typer.Argument(help="ID of the meal (see `tripkit meal list`).")]
 
 
-def _ingredient_summary(meal: dict[str, Any]) -> str:
-    return (
-        ", ".join(
-            f"{i['name']} {format_amount(i['amount'], i['unit'])}" for i in meal["ingredients"]
-        )
-        or "-"
-    )
+def _ingredient_summary(meal: MealRead) -> str:
+    return ", ".join(f"{i.name} {format_amount(i.amount, i.unit)}" for i in meal.ingredients) or "-"
 
 
 @app.command()
@@ -42,13 +39,13 @@ def add(
 
     Example: tripkit meal add "Pasta bolognese" --trip 1
     """
-    meal = call("POST", f"/trips/{trip}/meals", json={"name": name})
+    meal = call(client.create_meal, trip, name)
     if json:
         print_json(meal)
     else:
         console().print(
-            f"Added meal {meal['id']}: {meal['name']}. "
-            f"Add ingredients with: tripkit ingredient add NAME AMOUNT UNIT --meal {meal['id']}",
+            f"Added meal {meal.id}: {meal.name}. "
+            f"Add ingredients with: tripkit ingredient add NAME AMOUNT UNIT --meal {meal.id}",
             highlight=False,
         )
 
@@ -59,7 +56,7 @@ def list_meals(trip: TripOption, json: JsonOption = False) -> None:
 
     Example: tripkit meal list --trip 1
     """
-    meals = call("GET", f"/trips/{trip}/meals")
+    meals = call(client.list_meals, trip)
     if json:
         print_json(meals)
         return
@@ -71,7 +68,7 @@ def list_meals(trip: TripOption, json: JsonOption = False) -> None:
 
     table = Table("ID", "Meal", "Ingredients per person")
     for meal in meals:
-        table.add_row(str(meal["id"]), meal["name"], _ingredient_summary(meal))
+        table.add_row(str(meal.id), meal.name, _ingredient_summary(meal))
     console().print(table)
 
 
@@ -81,26 +78,24 @@ def show(meal_id: MealId, json: JsonOption = False) -> None:
 
     Example: tripkit meal show 2
     """
-    meal = call("GET", f"/meals/{meal_id}")
+    meal = call(client.get_meal, meal_id)
     if json:
         print_json(meal)
         return
 
     out = console()
-    out.print(f"[bold]{meal['name']}[/bold]  (ID {meal['id']}, trip {meal['trip_id']})")
-    if not meal["ingredients"]:
+    out.print(f"[bold]{meal.name}[/bold]  (ID {meal.id}, trip {meal.trip_id})")
+    if not meal.ingredients:
         out.print(
             f"No ingredients yet. Add one with: "
-            f"tripkit ingredient add NAME AMOUNT UNIT --meal {meal['id']}",
+            f"tripkit ingredient add NAME AMOUNT UNIT --meal {meal.id}",
             highlight=False,
         )
         return
     table = Table("ID", "Ingredient", "Per person")
-    for ingredient in meal["ingredients"]:
+    for ingredient in meal.ingredients:
         table.add_row(
-            str(ingredient["id"]),
-            ingredient["name"],
-            format_amount(ingredient["amount"], ingredient["unit"]),
+            str(ingredient.id), ingredient.name, format_amount(ingredient.amount, ingredient.unit)
         )
     out.print(table)
 
@@ -118,11 +113,11 @@ def update(
     if name is None:
         fail("nothing to change. Use --name.", code=2)
 
-    meal = call("PATCH", f"/meals/{meal_id}", json={"name": name})
+    meal = call(client.rename_meal, meal_id, name)
     if json:
         print_json(meal)
     else:
-        console().print(f"Renamed meal {meal['id']} to {meal['name']}.", highlight=False)
+        console().print(f"Renamed meal {meal.id} to {meal.name}.", highlight=False)
 
 
 @app.command()
@@ -136,11 +131,10 @@ def remove(
 
     Example: tripkit meal remove 2
     """
-    meal = call("GET", f"/meals/{meal_id}")
+    meal = call(client.get_meal, meal_id)
     confirm_or_fail(
-        f'Remove meal {meal["id"]} "{meal["name"]}" '
-        f"and its {len(meal['ingredients'])} ingredients?",
+        f'Remove meal {meal.id} "{meal.name}" and its {len(meal.ingredients)} ingredients?',
         force,
     )
-    call("DELETE", f"/meals/{meal_id}")
-    console().print(f"Removed meal {meal['id']}.", highlight=False)
+    call(client.delete_meal, meal_id)
+    console().print(f"Removed meal {meal.id}.", highlight=False)

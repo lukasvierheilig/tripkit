@@ -250,7 +250,7 @@ The MVP is done when this path works end-to-end through the API and the CLI.
    4. ~~Shopping list tab~~ — dropped.
 5. **Robust CLI (completes v0.2.0)**
    1. [User stories](user-stories.md) and a story test per story for the CLI. ✅
-   2. CLI moved onto the typed client (no behavior change).
+   2. CLI moved onto the typed client (no behavior change). ✅
    3. Friendlier error messages from the API: plain wording, no IDs the user
       never sees, no raw validation texts.
    4. Edge cases checked systematically (e.g. odd numbers, long names).

@@ -2,9 +2,11 @@
 
 import json
 import sys
-from typing import Annotated, Any, NoReturn
+from collections.abc import Callable, Sequence
+from typing import Annotated, NoReturn
 
 import typer
+from pydantic import BaseModel
 from rich.console import Console
 
 from tripkit import client
@@ -23,10 +25,13 @@ def fail(message: str, code: int = 1) -> NoReturn:
     raise typer.Exit(code)
 
 
-def call(method: str, path: str, json: dict[str, Any] | None = None) -> Any:
-    """Call the backend, turning failures into helpful error messages."""
+def call[**P, R](func: Callable[P, R], *args: P.args, **kwargs: P.kwargs) -> R:
+    """Call a ``tripkit.client`` function, turning failures into helpful errors.
+
+    Example: ``trip = call(client.get_trip, trip_id)``
+    """
     try:
-        return client.request(method, path, json=json)
+        return func(*args, **kwargs)
     except client.BackendUnavailable as exc:
         fail(
             f"can't reach the tripkit backend at {exc}.\n"
@@ -36,8 +41,13 @@ def call(method: str, path: str, json: dict[str, Any] | None = None) -> Any:
         fail(exc.message)
 
 
-def print_json(data: Any) -> None:
-    typer.echo(json.dumps(data, indent=2))
+def print_json(data: BaseModel | Sequence[BaseModel]) -> None:
+    """Print what the backend returned, as JSON."""
+    if isinstance(data, BaseModel):
+        payload = data.model_dump(mode="json")
+    else:
+        payload = [item.model_dump(mode="json") for item in data]
+    typer.echo(json.dumps(payload, indent=2))
 
 
 def is_interactive() -> bool:

@@ -1,11 +1,13 @@
 """`tripkit trip …` commands."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Any
 
 import typer
 from rich.table import Table
 
+from tripkit import client
+from tripkit.api.schemas import TripRead
 from tripkit.cli.common import (
     JsonOption,
     call,
@@ -25,20 +27,20 @@ def date_option(flag: str, help: str) -> Any:
     return typer.Option(flag, help=help, formats=["%Y-%m-%d"], metavar="YYYY-MM-DD")
 
 
-def _iso(value: datetime | None) -> str | None:
-    return value.date().isoformat() if value else None
+def _day(value: datetime | None) -> date | None:
+    return value.date() if value else None
 
 
-def _date_range(trip: dict[str, Any]) -> str:
-    start, end = trip["start_date"], trip["end_date"]
+def _date_range(trip: TripRead) -> str:
+    start, end = trip.start_date, trip.end_date
     if not start and not end:
         return "-"
     return f"{start or '?'} – {end or '?'}"
 
 
-def _print_trip(trip: dict[str, Any]) -> None:
+def _print_trip(trip: TripRead) -> None:
     out = console()
-    out.print(f"[bold]{trip['name']}[/bold]  (ID {trip['id']})", highlight=False)
+    out.print(f"[bold]{trip.name}[/bold]  (ID {trip.id})", highlight=False)
     out.print(f"Dates: {_date_range(trip)}", highlight=False)
 
 
@@ -53,15 +55,11 @@ def create(
 
     Example: tripkit trip create "Summer camp" --start 2027-07-01 --end 2027-07-05
     """
-    trip = call(
-        "POST",
-        "/trips",
-        json={"name": name, "start_date": _iso(start), "end_date": _iso(end)},
-    )
+    trip = call(client.create_trip, name, _day(start), _day(end))
     if json:
         print_json(trip)
     else:
-        console().print(f"Created trip {trip['id']}: {trip['name']}", highlight=False)
+        console().print(f"Created trip {trip.id}: {trip.name}", highlight=False)
 
 
 @app.command("list")
@@ -70,7 +68,7 @@ def list_trips(json: JsonOption = False) -> None:
 
     Example: tripkit trip list
     """
-    trips = call("GET", "/trips")
+    trips = call(client.list_trips)
     if json:
         print_json(trips)
         return
@@ -80,7 +78,7 @@ def list_trips(json: JsonOption = False) -> None:
 
     table = Table("ID", "Name", "Dates")
     for trip in trips:
-        table.add_row(str(trip["id"]), trip["name"], _date_range(trip))
+        table.add_row(str(trip.id), trip.name, _date_range(trip))
     console().print(table)
 
 
@@ -90,7 +88,7 @@ def show(trip_id: TripId, json: JsonOption = False) -> None:
 
     Example: tripkit trip show 1
     """
-    trip = call("GET", f"/trips/{trip_id}")
+    trip = call(client.get_trip, trip_id)
     if json:
         print_json(trip)
     else:
@@ -112,7 +110,7 @@ def update(
 
     Example: tripkit trip update 1 --name "Summer camp 2027" --end 2027-07-06
     """
-    changes: dict[str, Any] = {}
+    changes: client.TripChanges = {}
     if clear_dates:
         if start or end:
             fail("--clear-dates can't be combined with --start or --end.", code=2)
@@ -120,17 +118,17 @@ def update(
     if name is not None:
         changes["name"] = name
     if start:
-        changes["start_date"] = _iso(start)
+        changes["start_date"] = _day(start)
     if end:
-        changes["end_date"] = _iso(end)
+        changes["end_date"] = _day(end)
     if not changes:
         fail("nothing to change. Use --name, --start, --end or --clear-dates.", code=2)
 
-    trip = call("PATCH", f"/trips/{trip_id}", json=changes)
+    trip = call(client.update_trip, trip_id, **changes)
     if json:
         print_json(trip)
     else:
-        console().print(f"Updated trip {trip['id']}.", highlight=False)
+        console().print(f"Updated trip {trip.id}.", highlight=False)
         _print_trip(trip)
 
 
@@ -145,7 +143,7 @@ def delete(
 
     Example: tripkit trip delete 1
     """
-    trip = call("GET", f"/trips/{trip_id}")
-    confirm_or_fail(f'Delete trip {trip["id"]} "{trip["name"]}" and all its data?', force)
-    call("DELETE", f"/trips/{trip_id}")
-    console().print(f"Deleted trip {trip['id']}.", highlight=False)
+    trip = call(client.get_trip, trip_id)
+    confirm_or_fail(f'Delete trip {trip.id} "{trip.name}" and all its data?', force)
+    call(client.delete_trip, trip_id)
+    console().print(f"Deleted trip {trip.id}.", highlight=False)
